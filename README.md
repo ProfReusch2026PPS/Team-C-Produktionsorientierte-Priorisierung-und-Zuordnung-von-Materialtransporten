@@ -10,11 +10,20 @@ Die Aufgabenverteilung wurde am 19.11.2026 im Team abgestimmt.
 | B · Transportregeln und Auswertung | **Orkun Yavas** | Die drei Zuordnungsregeln umsetzen, am Kleinstfall prüfen und die Versuchsergebnisse auswerten. |
 | C · SimPy-Modell und Versuchsläufe | **Moritz Spieker** | Das SimPy-Modell und das Ereignisprotokoll erstellen sowie Basisfall, zwei Stressfälle und Sensitivitätsanalyse durchführen. |
 
-### Arbeitspaket C – Stand 24.11.2026
+### Arbeitspaket C – Stand 03.12.2026
 
-Moritz hat die Einarbeitung in SimPy abgeschlossen und einen vereinfachten Robotino-Transport mit Leerfahrt, Beladung und Lastfahrt modelliert. In lokalen Testläufen mit drei Aufträgen hat er die Eingangsreihenfolge (FIFO) mit einer festen Auftragspriorität verglichen. Weitere Tests mit einem und zwei verfügbaren Robotinos, veränderten Freigabezeitpunkten und längerer Beladung zeigten, wie sich Wartezeiten, Ankunftszeiten und Fahrzeugleerlauf verändern.
+Nach der SimPy-Einarbeitung hat Moritz die Transportregeln `fifo` und `gesamt` mit Violas Konkurrenzdatensatz verbunden. In beiden Läufen erreichten L1 und L2 die Station RASS1 bei 123 und 133 s, L3 und L4 die Station RASS2 bei 378 und 388 s. Alle vier Lieferungen wurden abgeschlossen. Die unabhängige Prüfung meldete in beiden CSV-Protokollen keine Verstöße gegen die geprüften Transportregeln.
 
-Im Prioritätstest wurde der Robotino bei Sekunde 42 frei. War der dringende Auftrag C bereits bei Sekunde 41 bereit, kam seine Box bei Sekunde 84 an. Bei Freigabe in Sekunde 43 lief der Transport von B bereits, und C erreichte sein Ziel erst bei Sekunde 126. Alle Zeitangaben stammen aus dem Übungsmodell mit angenommenen Dauern.
+Vom Repository-Stamm aus lassen sich die Läufe und Prüfungen wiederholen.
+
+```powershell
+python -m src.simulation --regel fifo --szenario konkurrenz
+python -m src.pruefung --protokoll ergebnisse/ereignisprotokoll_fifo_konkurrenz.csv
+python -m src.simulation --regel gesamt --szenario konkurrenz
+python -m src.pruefung --protokoll ergebnisse/ereignisprotokoll_gesamt_konkurrenz.csv
+```
+
+[Protokoll FIFO](ergebnisse/ereignisprotokoll_fifo_konkurrenz.csv) · [Protokoll gemeinsame Zuordnung](ergebnisse/ereignisprotokoll_gesamt_konkurrenz.csv) · [Arbeitsplan und Übungstests](docs/simpy-arbeitsplan.md)
 
 ## Projektstatus und fachliche Grundlage
 
@@ -157,12 +166,13 @@ Anlagenverständnis, Schnittstellen und Ergebnisinterpretation stimmt das Team g
 
 Die Testdatensätze liegen in `data/testdaten/`, Erläuterungen in [`docs/parameter-und-testdaten.md`](docs/parameter-und-testdaten.md).
 
-- [ ] **Moritz:** Passt „eine Box pro Station und Auftrag“ zum SimPy-Modell? Für den Abgleich mit der Handrechnung im Konkurrenzfall (`data/testdaten/konkurrenz_2rass/README.md`) Be- und Entladen auf 0 s setzen.
+- [x] **Moritz:** Be- und Entladezeit für den Konkurrenztest auf jeweils 0 s gesetzt. Die vier Ankunftszeiten stimmen mit der Handrechnung überein.
+- [ ] **Moritz mit Viola:** Boxinhalt und Verbrauch je Werkstück klären. Trägt eine Box den vollständigen Materialsatz für alle vorgesehenen Werkstücke eines Auftrags an der Station?
 - [ ] **Orkun:** Darf eine Regel ein freies Fahrzeug kurz zurückhalten, statt sofort eine Vorratslieferung zu fahren? Davon hängt ab, ob die eigene Regel im Konkurrenzfall überhaupt besser sein kann.
 
 Als theoretische Unterstützung dienen insbesondere die Lehrunterlagen zu Datenverwaltung (Kapitel 02), Reihenfolgeregeln (Kapitel 05), Produktionslogistik (Kapitel 11), MES-Ereignissen (Kapitel 12) und logistischen Zielkonflikten (Kapitel 13). Verbindliche projektspezifische Regeln folgen aus Aufgabenstellung, Referenzpaket und bestätigter Abstimmung.
 
-Als Nächstes ergänzt Viola das Befundregister, Moritz ergänzt den Beispielablauf um ein strukturiertes Ereignisprotokoll zur Auswertung von Wartezeiten, Ankunftszeiten und Fahrzeugbelegung und Orkun setzt die beiden Referenzregeln um.
+Viola ergänzt das Befundregister. Moritz klärt mit Viola die Wiederkehr bei Materialmangel sowie Komponenten und Verbrauch je Werkstück für die Montagefälle T1 und T2. Orkuns beide Referenzregeln sind im Konkurrenzfall integriert.
 
 ## Projektziel und Abgrenzung
 

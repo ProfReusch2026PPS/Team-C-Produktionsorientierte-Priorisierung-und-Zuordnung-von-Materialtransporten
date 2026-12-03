@@ -39,7 +39,11 @@ def fahrzeit(a, b):
 
 
 class Modell:
-    def __init__(self, env, regel, fahrzeuge, lieferungen):
+    def __init__(self, env, regel, fahrzeuge, lieferungen, *,
+                 fahrzeit_fn=fahrzeit, beladezeit=BELADEN, entladezeit=ENTLADEN):
+        self.fahrzeit = fahrzeit_fn
+        self.beladezeit = beladezeit
+        self.entladezeit = entladezeit
         self.env, self.regel = env, regel
         self.pos = dict(fahrzeuge)
         self.frei = set(fahrzeuge)
@@ -72,41 +76,63 @@ class Modell:
             freie = [(f, self.pos[f]) for f in sorted(self.frei)]
             if not freie or not self.offene:
                 continue
-            for fz, lf in self.regel(freie, list(self.offene), fahrzeit, self.env.now):
+            for fz, lf in self.regel(freie, list(self.offene), self.fahrzeit, self.env.now):
                 self.frei.discard(fz)
                 self.offene.remove(lf)
                 self.protokoll("zuordnung", lf["id"], fz)
                 self.env.process(self.transport(fz, lf))
 
     def transport(self, fz, lf):
-        yield self.env.timeout(fahrzeit(self.pos[fz], lf["abholort"]))
+        yield self.env.timeout(self.fahrzeit(self.pos[fz], lf["abholort"]))
         self.pos[fz] = lf["abholort"]
-        self.protokoll("ankunft_abholort", lf["id"], fz, f"pos={self.pos[fz]}")
-        yield self.env.timeout(BELADEN)
+        self.protokoll("ankunft_abholort", lf["id"], fz, zustand=f"pos={self.pos[fz]}")
+
+        yield self.env.timeout(self.beladezeit)
         self.protokoll("beladen", lf["id"], fz)
-        yield self.env.timeout(fahrzeit(lf["abholort"], lf["ziel"]))
+
+        yield self.env.timeout(self.fahrzeit(lf["abholort"], lf["ziel"]))
         self.pos[fz] = lf["ziel"]
-        self.protokoll("ankunft_ziel", lf["id"], fz, f"pos={self.pos[fz]}")
-        yield self.env.timeout(ENTLADEN)
-        self.protokoll("material_an_station", lf["id"], fz, f"station={lf['ziel']}")
+        self.protokoll("ankunft_ziel", lf["id"], fz, zustand=f"pos={self.pos[fz]}")
+
+        yield self.env.timeout(self.entladezeit)
+        self.protokoll("material_an_station", lf["id"], fz, zustand=f"station={lf['ziel']}")
+
         self.frei.add(fz)
-        self.protokoll("fahrzeug_frei", fz, fz, f"pos={self.pos[fz]}")
+        self.protokoll("fahrzeug_frei", fz, fz, zustand=f"pos={self.pos[fz]}")
         self.anstossen()
 
-
-def simuliere(regelname, max_zeit=10_000):
+def simuliere(regelname, max_zeit=10_000, szenario="demo"):
     env = simpy.Environment()
-    m = Modell(env, REGELN[regelname], DEMO_FAHRZEUGE, DEMO_LIEFERUNGEN)
+    regel = REGELN[regelname]
+
+    if szenario == "konkurrenz":
+        from .testdatensatz import KONKURRENZ, lade_testdatensatz
+
+        fahrzeuge, fahrzeit_fn, lieferungen, _ = lade_testdatensatz(KONKURRENZ)
+        m = Modell(
+            env, regel, fahrzeuge, lieferungen,
+            fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0,
+        )
+    elif szenario == "demo":
+        m = Modell(env, regel, DEMO_FAHRZEUGE, DEMO_LIEFERUNGEN)
+    else:
+        raise ValueError(f"Unbekanntes Szenario: {szenario}")
+
     env.run(until=max_zeit)
     return m
-
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
+    p.add_argument("--szenario", choices=["demo", "konkurrenz"], default="demo")
     args = p.parse_args()
-    m = simuliere(args.regel)
-    ziel = PROJEKT / "ergebnisse" / f"ereignisprotokoll_{args.regel}.csv"
+
+    m = simuliere(args.regel, szenario=args.szenario)
+
+    dateiname = f"ereignisprotokoll_{args.regel}.csv"
+    if args.szenario != "demo":
+        dateiname = f"ereignisprotokoll_{args.regel}_{args.szenario}.csv"
+    ziel = PROJEKT / "ergebnisse" / dateiname
     with open(ziel, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=["zeit", "ereignis", "id", "ressource", "zustand"], delimiter=";")
         w.writeheader()
