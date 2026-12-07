@@ -21,6 +21,7 @@ team-c-iot-factory/
 │   ├── datenqualitaet_snapshots.py  fachliche Prüfungen der Snapshots -> Befundregister, Proxy, A10
 │   ├── parameter.py      Parametertabelle mit Herkunft aus dem letzten Snapshot
 │   ├── testdatensatz.py  Testdatensätze erzeugen und laden (lade_testdatensatz)
+│   ├── sensitivitaet.py  Szenarien der Sensitivitätsanalyse laden (fahrzeit_fn)
 │   ├── planer.py         Zuordnungsregeln (Regel 1, Regel 2, eigene Regel)
 │   ├── simulation.py     SimPy-Simulation mit Ereignisprotokoll
 │   └── pruefung.py       unabhängige Prüfung des Ereignisprotokolls
@@ -55,6 +56,7 @@ python -m src.dump_zu_sqlite <Ordner mit .sql-Dumps> --csv   # Snapshots umwande
 python -m src.datenqualitaet             # Befundregister zum neuesten Export
 python -m src.parameter <Snapshot .sql>  # Parametertabelle neu erzeugen (zuerst)
 python -m src.testdatensatz [<Snapshot .sql>]  # Testdatensätze neu erzeugen (danach)
+python -m src.sensitivitaet               # Übersicht der Sensitivitätsszenarien
 python -m src.simulation --regel fifo    # Demo-Simulation (fifo | gesamt | produktion)
 python -m src.pruefung                   # prüft das letzte Ereignisprotokoll
 python -m src.pruefung --selbsttest      # zeigt, dass die Prüfung Fehler erkennt
