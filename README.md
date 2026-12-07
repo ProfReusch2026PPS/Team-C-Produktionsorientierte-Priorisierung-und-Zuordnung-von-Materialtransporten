@@ -177,6 +177,16 @@ Die Testdatensätze liegen in `data/testdaten/`, Erläuterungen in [`docs/parame
 - [ ] **Team:** Referenzpaket mit Weiterfahr- und Wiederkehrregel sowie Montageprioritäten bei Prof. Reusch oder Herrn Sliwinski anfragen (Aufgabenstellung S. 4–5). Bis dahin gelten die Testannahmen W1–W3 aus derselben Datei (Umlaufzeit 150–195 s, Weg an Station 10 als Frage an Labor/Lehrperson).
 - [ ] **Orkun:** Darf eine Regel ein freies Fahrzeug kurz zurückhalten, statt sofort eine Vorratslieferung zu fahren? Davon hängt ab, ob die eigene Regel im Konkurrenzfall überhaupt besser sein kann.
 
+#### Offene Fragen zu Schnittstellen und Anlagenregeln (Stand 07.12.2026)
+
+- [ ] **Moritz:** `simuliere()` nutzt `werkstueckbedarf.csv` noch nicht; `fahrzeit_fn` ist nicht an die Kommandozeile angebunden (Vorschlag: `--fahrzeit PW-fahrzeit-hoch`, siehe [`docs/sensitivitaetsszenarien.md`](docs/sensitivitaetsszenarien.md)).
+- [ ] **Moritz:** Ereignisnamen für die Montage bestätigen oder ändern: `werkstueck_ankunft`, `bearbeitung_verpasst` (`grund=material|station_belegt|vorgaenger`), `weiterfahrt`, `montage_start`, `komponente_verbraucht`, `montage_ende`, `box_entnommen` (siehe [`docs/pruefprogramm.md`](docs/pruefprogramm.md)). Ohne `box_entnommen` ist die Prüfung der Boxplätze (P5) nur bedingt möglich.
+- [ ] **Moritz:** Wer legt die Eingangsdaten für Basisfall und Stressfälle an?
+- [ ] **Moritz und Viola:** Umlaufzeit für T2 (40 s im Arbeitsplan) und Standard der Prüfung (150 s, Spanne 150–195 s) abstimmen; für T2 beim Prüfen `--umlaufzeit RASS2=40` setzen.
+- [ ] **Orkun:** `regel_produktion` bekommt bisher keinen Zustand (Werkstückbedarf); welche Angaben braucht die Regel?
+- [ ] **Labor/Lehrperson:** Weg eines Werkstückträgers an Station 10 (direkt nach 11 oder über 8 → 9 → 10) und Umlaufzeit oder Bandgeschwindigkeit (Frage in [`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md), „Offene Punkte“).
+- [ ] **Labor/Lehrperson:** Referenzpaket mit Weiterfahr- und Wiederkehrregel und Montageprioritäten (Aufgabenstellung S. 4–5), siehe Punkt „Team“ oben.
+
 Als theoretische Unterstützung dienen insbesondere die Lehrunterlagen zu Datenverwaltung (Kapitel 02), Reihenfolgeregeln (Kapitel 05), Produktionslogistik (Kapitel 11), MES-Ereignissen (Kapitel 12) und logistischen Zielkonflikten (Kapitel 13). Verbindliche projektspezifische Regeln folgen aus Aufgabenstellung, Referenzpaket und bestätigter Abstimmung.
 
 Viola ergänzt das Befundregister. Moritz klärt mit Viola die Wiederkehr bei Materialmangel sowie Komponenten und Verbrauch je Werkstück für die Montagefälle T1 und T2. Orkuns beide Referenzregeln sind im Konkurrenzfall integriert.
