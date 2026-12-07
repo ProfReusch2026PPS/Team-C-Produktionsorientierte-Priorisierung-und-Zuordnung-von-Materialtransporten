@@ -173,7 +173,8 @@ Anlagenverständnis, Schnittstellen und Ergebnisinterpretation stimmt das Team g
 Die Testdatensätze liegen in `data/testdaten/`, Erläuterungen in [`docs/parameter-und-testdaten.md`](docs/parameter-und-testdaten.md).
 
 - [x] **Moritz:** Be- und Entladezeit für den Konkurrenztest auf jeweils 0 s gesetzt. Die vier Ankunftszeiten stimmen mit der Handrechnung überein.
-- [ ] **Moritz mit Viola:** Boxinhalt und Verbrauch je Werkstück klären. Trägt eine Box den vollständigen Materialsatz für alle vorgesehenen Werkstücke eines Auftrags an der Station?
+- [x] **Moritz mit Viola:** Boxinhalt und Verbrauch je Werkstück klären. Trägt eine Box den vollständigen Materialsatz für alle vorgesehenen Werkstücke eines Auftrags an der Station? Ja, präzisiert: Die Box gehört zum Kommissionierauftrag und trägt je einen vollständigen Satz für jedes an der Station zu versorgende Werkstück, auch aus verschiedenen Produktionsaufträgen (am 07.12.2026 aus den MES-Daten belegt, siehe [`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md)).
+- [ ] **Team:** Referenzpaket mit Weiterfahr- und Wiederkehrregel sowie Montageprioritäten bei Prof. Reusch oder Herrn Sliwinski anfragen (Aufgabenstellung S. 4–5). Bis dahin gelten die Testannahmen W1–W3 aus derselben Datei (Umlaufzeit 150–195 s, Weg an Station 10 als Frage an Labor/Lehrperson).
 - [ ] **Orkun:** Darf eine Regel ein freies Fahrzeug kurz zurückhalten, statt sofort eine Vorratslieferung zu fahren? Davon hängt ab, ob die eigene Regel im Konkurrenzfall überhaupt besser sein kann.
 
 Als theoretische Unterstützung dienen insbesondere die Lehrunterlagen zu Datenverwaltung (Kapitel 02), Reihenfolgeregeln (Kapitel 05), Produktionslogistik (Kapitel 11), MES-Ereignissen (Kapitel 12) und logistischen Zielkonflikten (Kapitel 13). Verbindliche projektspezifische Regeln folgen aus Aufgabenstellung, Referenzpaket und bestätigter Abstimmung.
