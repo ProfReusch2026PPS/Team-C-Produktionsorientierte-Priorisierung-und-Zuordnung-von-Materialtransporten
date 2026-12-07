@@ -168,8 +168,9 @@ def register(con, snaps):
                        "keine Bereinigung nötig" if w.empty else "ausschließen", "keine" if w.empty else "Durchlaufzeit nicht bestimmbar"))
     nicht100 = fop[fop.State != 100]
     r.append(zeile("tblfinorderpos", "abgeschlossene Position mit Status ungleich 100", len(fop), len(nicht100),
-                   _bsp(nicht100, ["ONo", "OPos", "State"]), "Status prüfen (Abbruch?)",
-                   "nicht als fertig zählen" if len(nicht100) else "keine"))
+                   _bsp(nicht100, ["ONo", "OPos", "State"]) + f"; davon WPNo 1000: {int((nicht100.WPNo == PRODUKT).sum())}",
+                   "State 99 = Error (tblstates): als Abbruch werten, nicht als fertig zählen",
+                   "Einfluss auf Montagedauern prüfen" if len(nicht100) else "keine"))
 
     keys = set(zip(fop.ONo, fop.OPos))
     ohne_pos = st[[(a, b) not in keys for a, b in zip(st.ONo, st.OPos)]]
@@ -218,7 +219,8 @@ def register(con, snaps):
     r.append(zeile("tblboxpos vs. tblboxdef", "Box mit mehr belegten Positionen als PosCount (6 Snapshots)", boxen_n, len(voll),
                    "; ".join(voll[:3]), "prüfen" if voll else "keine Bereinigung nötig", "keine" if not voll else "Boxkapazität unklar"))
     r.append(zeile("tblbufferpos", "Box auf mehreren Pufferplätzen gleichzeitig (Doppelzählung, 6 Snapshots)", buf_n, len(doppelt),
-                   "; ".join(doppelt[:3]), "prüfen" if doppelt else "keine Bereinigung nötig", "keine" if not doppelt else "Bestand doppelt gezählt"))
+                   "; ".join(doppelt[:3]), "bei Bestandszählung den Eintrag mit älterem Zeitstempel verwerfen" if doppelt else "keine Bereinigung nötig",
+                   "keine" if not doppelt else "Bestand doppelt gezählt (veralteter Eintrag auf einem Robotino)"))
     r.append(zeile("tblbufferpos", "Menge negativ oder über QuantityMax (6 Snapshots)", buf_n, len(menge),
                    "; ".join(menge[:3]), "prüfen" if menge else "keine Bereinigung nötig", "keine" if not menge else "Mengen unplausibel"))
 
@@ -233,6 +235,47 @@ def register(con, snaps):
                    "nur WPNo 1000 (Produkt des Testlaufs) verwenden; Median statt Mittelwert",
                    "RASS1 136 s (Q1–Q3 134–156 s); Q3 als obere Variante für Sensitivität"))
     return r
+
+
+def zusatzzeilen(vk):
+    """Zeilen ohne eigene Datenprüfung: Annahmen der Testdatensätze, manuelle Stichprobe, Lücken.
+    Die Zahlen sind Anzahl betroffener Objekte (z. B. Lieferungen, Fahrzeuge), nicht Datensätze."""
+    ohne_beleg = int((vk.beleg_snapshot == "kein Snapshot").sum())
+    return [
+        zeile("Stichprobe (manuell)", "Box 18 (L9179, RASS2) über 6 Snapshots von Hand verfolgt: Inhalt, Reservierung je "
+              "Werkstück, Verbrauch je Montageschritt (Boxpositionen)", 6, 0,
+              "Auszüge A1–A9 in docs/montage-rass2-boxinhalt-wiederkehr.md (PR #5)", "keine Bereinigung nötig",
+              "je Werkstück ein Satz (1× 813, 1× 811), im MES fest dem Werkstück zugeordnet; Box gehört zum Kommissionierauftrag"),
+        zeile("tblfinstepparameter / tblboxpos", "Verknüpfung Lieferung -> Werkstück -> Boxposition an der Zielstation "
+              "(Testlauf, Werkstück × Station) ohne bestätigenden Box-Snapshot", len(vk), ohne_beleg,
+              "ergebnisse/verknuepfung_lieferungen_2026-11-09.csv; RASS1 und RASS3 ohne Teilenummer im Schrittparameter",
+              "Verknüpfung über Schrittparameter (Parameter 2 = Boxposition) verwenden",
+              "Satzzuordnung für alle 3 Lieferungen bestimmbar, für L9179 vollständig belegt"),
+        zeile("tblboxpos", "Satzzuordnung historischer Kommissionieraufträge nicht rekonstruierbar (Boxinhalte nur als "
+              "Momentaufnahme)", 229, 226, "MES_database_snapschots/Readme.md: Änderungen werden nicht persistiert",
+              "Lücke ausweisen; nur Testlauf 09.11. verknüpft", "Satzregeln nur am Testlauf belegt"),
+        zeile("Testdatensatz fahrzeiten.csv", "Fahrzeit PICKSORT <-> RASS nicht im MES (TransportTime = 0) – Annahme nötig",
+              229, 229, "Median Box fertig -> gebucht: RASS1 123 s, RASS2 132 s, RASS3 141 s "
+              "(lieferzeit_proxy_kommissionierauftraege.csv)", "ANNAHME: Median je Station als Fahrzeit, symmetrisch",
+              "enthält Warten auf Fahrzeug und Übergabe -> eher Obergrenze; in Sensitivitätsanalyse variieren"),
+        zeile("Testdatensatz fahrzeuge.csv", "Startposition der Robotinos nicht protokolliert", 2, 2,
+              "Robotinos 24 und 25", "ANNAHME: Start an PICKSORT", "beeinflusst nur die erste Leerfahrt"),
+        zeile("Testdatensatz fahrzeiten.csv", "Beladen/Entladen nicht getrennt messbar", 3, 3,
+              "'store box to target' Dauer 0 s (L9177, L9179, L9180)", "ANNAHME: in Fahrzeit enthalten",
+              "in Simulation Beladen/Entladen = 0 s oder Fahrzeit entsprechend kürzen"),
+        zeile("Testdatensatz lieferungen.csv", "Vorlaufende Transporte (Leerbox ASRS20 -> PICKSORT, Quellboxen) nicht als "
+              "Ereignis protokolliert", 3, 3, "Box 3 auf Robotino 25 um 15:21:46 (nur Snapshot)",
+              "nicht modelliert, Lücke ausweisen", "Fahrzeugauslastung im Modell eher zu niedrig"),
+        zeile("Testdatensatz werkstueckbedarf.csv", "Materialwartezeit nicht direkt messbar", 9, 9,
+              "9178.2 RASS2: 1017 s zwischen Messen-Ende und Montagestart",
+              "als 'warten_bis_start' ausgewiesen, enthält Bandfahrt und Warten hinter anderen Werkstücken",
+              "nur als Obergrenze der Materialwartezeit verwenden"),
+        zeile("Testdatensatz konkurrenz_2rass", "Kein Fall mit gleichzeitig konkurrierenden Stationen in den MES-Daten "
+              "(Lieferungen am 09.11. nacheinander)", 4, 4,
+              "L3 (RASS2) wartet auf Fahrzeug, während L2 (RASS1, Vorrat) gefahren wird",
+              "SZENARIOANNAHME: Bereitstellungs- und Ankunftszeiten gesetzt, Dauern aus Parametertabelle",
+              "Ergebnisse dieses Falls nur als Modelltest, nicht als Aussage über die reale Anlage"),
+    ]
 
 
 def _bsp(df, cols, k=3):
@@ -347,7 +390,8 @@ def main():
     args = ap.parse_args()
     snaps = snapshots(args.ordner)
     con = snaps[LETZTER]
-    reg, prx, ueb, vk = register(con, snaps), proxy(con), uebergaenge(con), verknuepfung(con, snaps)
+    prx, ueb, vk = proxy(con), uebergaenge(con), verknuepfung(con, snaps)
+    reg = register(con, snaps) + zusatzzeilen(vk)
     vergleiche_register(reg)
     vergleiche_proxy(prx)
     print("\n=== Übergangszeiten (A10) ===")

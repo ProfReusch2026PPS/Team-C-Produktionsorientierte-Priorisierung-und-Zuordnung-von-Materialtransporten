@@ -1,0 +1,10 @@
+﻿lieferung;kommissionierauftrag;zielstation;produktionsauftrag;position;schritte;boxpositionen;pno_aus_schrittparameter;beleg_snapshot;box
+L9177;9177;RASS1;9176;1;30,60;1,2;nicht im Schrittparameter;kein Snapshot;
+L9177;9177;RASS1;9178;1;30,60;3,4;nicht im Schrittparameter;1522;11
+L9177;9177;RASS1;9178;2;30,60;5,6;nicht im Schrittparameter;kein Snapshot;
+L9179;9179;RASS2;9176;1;100,110;1,2;811,813;1536;18
+L9179;9179;RASS2;9178;1;100,110;3,4;811,813;1536,1541;18
+L9179;9179;RASS2;9178;2;100,110;5,6;811,813;1536;18
+L9180;9180;RASS3;9176;1;160;1;nicht im Schrittparameter;kein Snapshot;
+L9180;9180;RASS3;9178;1;160;2;nicht im Schrittparameter;kein Snapshot;
+L9180;9180;RASS3;9178;2;160;3;nicht im Schrittparameter;kein Snapshot;

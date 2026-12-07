@@ -1,0 +1,6 @@
+﻿abschnitt;von;nach;n_roh;n;ausgeschlossen_ueber_1h;median_s;q1_s;q3_s;verwendbar
+RASS1 -> Messen;2;3;87;87;0;15.0;13.0;15.0;ja
+RASS2 -> Kamera;4;5;87;87;0;15.0;14.0;15.0;ja
+RASS3 -> Funktionstest;6;7;86;85;1;14.0;13.0;15.0;ja
+Messen -> RASS2;3;4;87;85;2;387.0;200.0;1017.0;nein (enthält Wartezeit auf Material)
+Kamera -> RASS3;5;6;86;80;6;210.0;16.75;514.0;nein (enthält Wartezeit auf Material)
