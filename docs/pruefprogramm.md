@@ -8,30 +8,30 @@ Arbeitspaket A (Viola). Code: [`src/pruefung.py`](../src/pruefung.py). Die Prüf
 
 | Regel | Prüft | Stand | Fundstelle |
 |---|---|---|---|
-| P1 | Jede Lieferung höchstens einmal zugeordnet | bisher | README Zeile 287; Aufgabenstellung S. 7 („Doppelbindungen“) |
-| P2 | Kein Fahrzeug gleichzeitig an zwei Lieferungen gebunden | bisher | README Zeile 287; Aufgabenstellung S. 7 |
-| P3 | Material an der Station erst nach Zuordnung | bisher | README Zeile 288 |
-| P4 | Zuordnung erst nach Lieferbereitschaft | bisher | README Zeile 288 |
-| **P5** | Übergabeplätze: höchstens 2 Boxen gleichzeitig je Station; Box nur entnehmen, wenn sie dort steht | **neu** | README Zeile 286; Aufgabenstellung S. 5 („Übergabeplätze haben begrenzte Kapazitäten“); Kapazität: `ergebnisse/parametertabelle.csv` Zeilen 14–16 |
-| **P6** | Montage nur mit eigenem, unverbrauchtem Satz in einer Box an der Station; Box für eine bekannte Station und nicht mehr Teile als Plätze | **neu** | README Zeile 284; Aufgabenstellung S. 5 („Montage setzt einen vollständigen Materialsatz in der zulässigen Box voraus“); Satzbindung: `docs/montage-rass2-boxinhalt-wiederkehr.md` |
-| **P7** | Mengenbilanz: Verbrauch nur während der eigenen Montage, nur zulässige Teile aus der Montagebox, bei Montageende genau der Bedarf | **neu** | README Zeile 283; Aufgabenstellung S. 5 („Prüfen Sie Mengenbilanz …“) und S. 7 („Mengen“) |
-| **P8** | Vorgängerfolge RASS1 → RASS2 → RASS3; Montageende nur nach Montagestart | **neu** | README Zeile 285; Aufgabenstellung S. 7 („Vorgängerbeziehungen“); Reihenfolge: MES `tblstepdef`, WPNo 1000 |
-| **P9** | Höchstens eine Montage gleichzeitig je Station | **neu** | README Zeile 286 („Ressourcen…kapazitäten“); Aufgabenstellung S. 7 („Kapazitäten“) |
-| **P10** | Montage nur bei Ankunft (kein wartendes Werkstück); verpasste Bearbeitung nur bei Ankunft und nur, wenn Station belegt oder Satz fehlt; danach Weiterfahrt; Wiederkehr nach der Umlaufzeit | **neu** | README Zeile 288; Aufgabenstellung S. 5 („Fehlendes Material darf nicht automatisch ein vor der Station wartendes Werkstück erzeugen“, „Weiterfahr- und Wiederkehrregel“) |
-| **P11** | Bindende Transporte: Beladen, Ankunft und Lieferung mit dem zugeordneten Fahrzeug; Lieferung an die Zielstation | **neu** | README Zeile 288; Aufgabenstellung S. 4 („beauftragte Transporte bleiben bindend“) |
-| **P12** | Fahrzeugentzug nur im freien Zustand; während des Entzugs keine Zuordnung | **neu** | README Zeile 286 („Verfügbarkeitsgrenzen“); Aufgabenstellung S. 5 („Fahrzeuge werden nur im freien Zustand vorübergehend entzogen“) |
+| P1 | Jede Lieferung höchstens einmal zugeordnet | bisher | README, Abschnitt „Unabhängige Prüfungen“ (Aufgaben- und Fahrzeugbindung); Aufgabenstellung S. 7 („Doppelbindungen“) |
+| P2 | Kein Fahrzeug gleichzeitig an zwei Lieferungen gebunden | bisher | README, Abschnitt „Unabhängige Prüfungen“ (Aufgaben- und Fahrzeugbindung); Aufgabenstellung S. 7 |
+| P3 | Material an der Station erst nach Zuordnung | bisher | README, Abschnitt „Unabhängige Prüfungen“ (bindende Transporte) |
+| P4 | Zuordnung erst nach Lieferbereitschaft | bisher | README, Abschnitt „Unabhängige Prüfungen“ (bindende Transporte) |
+| **P5** | Übergabeplätze: höchstens 2 Boxen gleichzeitig je Station; Box nur entnehmen, wenn sie dort steht. **Nur prüfbar, wenn das Protokoll `box_entnommen` enthält,** sonst „bedingt prüfbar“ (ohne Freigabe wären alle Plätze irgendwann voll und es entstünden falsche Verstöße) | **neu** | README, Abschnitt „Unabhängige Prüfungen“ (Übergabekapazitäten); Aufgabenstellung S. 5 („Übergabeplätze haben begrenzte Kapazitäten“); Kapazität: `ergebnisse/parametertabelle.csv`, Parameter `boxplaetze_RASS1` bis `_RASS3` |
+| **P6** | **Satzvorhandensein und Boxbelegung:** Montage nur, wenn eine Box mit einem Satz für das Werkstück an der Station steht und der Satz noch nicht verbraucht ist; Box für eine bekannte Station, nicht mehr Teile als Plätze. Prüft **Anzahl und Station, nicht die Teilenummern** (das macht P7) | **neu** | README, Abschnitt „Unabhängige Prüfungen“ (Vollständigkeit der Materialsätze); Aufgabenstellung S. 5 („Montage setzt einen vollständigen Materialsatz in der zulässigen Box voraus“); Satzbindung: `docs/montage-rass2-boxinhalt-wiederkehr.md` |
+| **P7** | Mengenbilanz: je Montage nur während der eigenen Montage, nur zulässige Teilenummern aus der Montagebox, bei Montageende genau der Bedarf; **je Box** Verbrauch je Teilenummer höchstens Zugang (Zugang = Verbrauch + Rest, Rest wird als offene Einheit gemeldet) | **neu** | README, Abschnitt „Unabhängige Prüfungen“ (Mengenbilanz); Aufgabenstellung S. 5 („Prüfen Sie Mengenbilanz …“) und S. 7 („Mengen“) |
+| **P8** | Vorgängerfolge RASS1 → RASS2 → RASS3; Montageende nur nach Montagestart | **neu** | README, Abschnitt „Unabhängige Prüfungen“ (Vorgängerfolge); Aufgabenstellung S. 7 („Vorgängerbeziehungen“); Reihenfolge: MES `tblstepdef`, WPNo 1000 |
+| **P9** | Höchstens eine Montage gleichzeitig je Station | **neu** | README, Abschnitt „Unabhängige Prüfungen“ (Ressourcenkapazitäten); Aufgabenstellung S. 7 („Kapazitäten“) |
+| **P10** | Montage nur bei Ankunft (kein wartendes Werkstück); verpasste Bearbeitung nur bei Ankunft und **mit zutreffendem Grund** (`material`: Satz fehlt, `station_belegt`: Station belegt, `vorgaenger`: Vorgänger nicht fertig, vgl. T6 in `docs/simpy-arbeitsplan.md`); danach Weiterfahrt; Wiederkehr nach der **Umlaufzeit der Station** (nur wo festgelegt, sonst „nicht prüfbar“) | **neu** | README, Abschnitt „Unabhängige Prüfungen“ (Zustandsübergänge, Weiterfahrt und Wiederkehr); Aufgabenstellung S. 5 („Fehlendes Material darf nicht automatisch ein vor der Station wartendes Werkstück erzeugen“, „Weiterfahr- und Wiederkehrregel“) |
+| **P11** | Bindende Transporte: Abholung (`ankunft_abholort`), Beladen, Ankunft und Lieferung mit dem zugeordneten Fahrzeug; Lieferung an die Zielstation | **neu** | README, Abschnitt „Unabhängige Prüfungen“ (bindende Transporte); Aufgabenstellung S. 4 („beauftragte Transporte bleiben bindend“) |
+| **P12** | Fahrzeugentzug nur im freien Zustand; während des Entzugs keine Zuordnung | **neu** | README, Abschnitt „Unabhängige Prüfungen“ (Verfügbarkeitsgrenzen); Aufgabenstellung S. 5 („Fahrzeuge werden nur im freien Zustand vorübergehend entzogen“) |
 
 Vor der Erweiterung waren nur P1–P4 abgedeckt (Transportbindung). P11 erweitert P3 und P4, P9 und P12 ergänzen die Doppelbindung P2 um Stationen und Entzug.
 
-Zusätzlich meldet das Programm **offene Einheiten am Laufende** (nicht gelieferte Lieferungen, laufende Montagen, nicht zurückgekehrte Werkstücke, entzogene Fahrzeuge), wie es Aufgabenstellung S. 7 verlangt („Berichten Sie offene Einheiten und deren Zustand“). Das sind Hinweise, keine Fehler.
+Zusätzlich meldet das Programm **offene Einheiten am Laufende** (nicht gelieferte Lieferungen, laufende Montagen, nicht zurückgekehrte Werkstücke, entzogene Fahrzeuge, Restmaterial in Boxen), wie es Aufgabenstellung S. 7 verlangt („Berichten Sie offene Einheiten und deren Zustand“). Das sind Hinweise, keine Fehler.
 
 ## 2. Parameter
 
 | Parameter | Wert | Quelle |
 |---|---|---|
-| `KAPAZITAET` | 2 Boxen je RASS | `ergebnisse/parametertabelle.csv` Zeilen 14–16 (MES `tblbuffer`) |
+| `KAPAZITAET` | 2 Boxen je RASS | `ergebnisse/parametertabelle.csv`, Parameter `boxplaetze_RASS1` bis `_RASS3` (MES `tblbuffer`; ⚠ im Labor nicht bestätigt) |
 | `BOXPLAETZE` | 8 Positionen je Box | MES `tblboxdef`, Box-Typ 29, `PosCount` |
-| `UMLAUFZEIT` | 150 s, per `--umlaufzeit` einstellbar | **⚠ ANNAHME W1** aus `docs/montage-rass2-boxinhalt-wiederkehr.md`; soll laut Aufgabenstellung S. 4 aus dem Referenzpaket kommen |
+| `UMLAUFZEIT` | **je Station:** nur RASS2 = 150 s, per `--umlaufzeit RASS2=195` änderbar | **⚠ ANNAHME W1** aus `docs/montage-rass2-boxinhalt-wiederkehr.md`, nur für RASS2 hergeleitet, Spanne 150–195 s (Weg an Station 10 ungeklärt); soll laut Aufgabenstellung S. 4 aus dem Referenzpaket kommen. Für RASS1 und RASS3 ist keine Umlaufzeit festgelegt, P10 meldet die Wiederkehr dort als nicht prüfbar |
 | `BEDARF` RASS2 | 1× 813 (analog PCB), 1× 811 (gyroscope) je Werkstück | MES `tblfinstepparameter` (Parameter 4), siehe `docs/montage-rass2-boxinhalt-wiederkehr.md` |
 | `BEDARF` RASS1 | 1× 800 (main PCB), 1× 814 (Display) je Werkstück | Ableitung: Schritte 30 „MAIN PCB“ und 60 „DISPLAY“ (`tblstepdef`) leeren je eine Boxposition; Box 11 für Auftrag 9177 enthält 3× 800 und 3× 814 (`tblboxpos`, Snapshot 15:16). Anders als an RASS2 steht die Teilenummer nicht im Schrittparameter. |
 | `BEDARF` RASS3 | 1× 831 (front cover) je Werkstück | Ableitung: Schritt 160 „FRONT COVER“; Box 11 für Auftrag 9180 enthält nur 831 (`tblboxpos`, Snapshot 15:41) |
@@ -45,13 +45,14 @@ Die Transportereignisse sind so übernommen, wie `src/simulation.py` sie schreib
 
 | Ereignis | id | ressource | zustand | Status |
 |---|---|---|---|---|
-| `lieferbereit` | Lieferung | – | `ziel=RASS2` **neu, optional:** `saetze=P1.1,P1.2,P1.3` | vorhanden, Erweiterung vorgeschlagen |
-| `zuordnung`, `beladen`, `ankunft_ziel` | Lieferung | Fahrzeug | – | vorhanden |
+| `lieferbereit` | Lieferung | – | `ziel=RASS2` **neu, optional:** `saetze=P1.1,P1.2,P1.3` (Spalte `saetze` in den Testdaten, `lieferungen.csv`) | vorhanden, Erweiterung vorgeschlagen |
+| `zuordnung`, `beladen` | Lieferung | Fahrzeug | – | vorhanden |
+| `ankunft_abholort`, `ankunft_ziel` | Lieferung | Fahrzeug | `pos=…` | vorhanden |
 | `material_an_station` | Lieferung | Fahrzeug | `station=RASS2` | vorhanden |
 | `fahrzeug_frei` | Fahrzeug | Fahrzeug | – | vorhanden |
 | `box_entnommen` | Lieferung | – | `station=RASS2` | Vorschlag (Leerbox verlässt den Übergabeplatz) |
 | `werkstueck_ankunft` | Werkstück | Station | – | Vorschlag |
-| `bearbeitung_verpasst` | Werkstück | Station | `grund=material` oder `grund=station_belegt` | Vorschlag |
+| `bearbeitung_verpasst` | Werkstück | Station | `grund=material`, `grund=station_belegt` oder `grund=vorgaenger` | Vorschlag |
 | `weiterfahrt` | Werkstück | Station | – | Vorschlag |
 | `montage_start` | Werkstück | Station | `box=L3` | Vorschlag |
 | `komponente_verbraucht` | Werkstück | Station | `box=L3 pno=813` | Vorschlag |
@@ -63,21 +64,22 @@ Begründung: Die Namen folgen dem Stil der vorhandenen Ereignisse (deutsch, klei
 ## 4. Aufruf
 
 ```
-python -m src.pruefung --selbsttest                         # 17 Fälle, davon 15 absichtlich fehlerhaft
+python -m src.pruefung --selbsttest                         # 23 Fälle, davon 19 absichtlich fehlerhaft
 python -m src.pruefung                                      # prüft ergebnisse/ereignisprotokoll_fifo_konkurrenz.csv
-python -m src.pruefung --protokoll <datei> --umlaufzeit 130 # anderes Protokoll, andere Umlaufzeit
+python -m src.pruefung --protokoll <datei> --umlaufzeit RASS2=195  # anderes Protokoll, andere Umlaufzeit
 ```
 
 `pruefe(log)` liefert wie bisher die Liste der Verstöße; `pruefe_bericht(log)` zusätzlich die nicht prüfbaren Regeln und die offenen Einheiten.
 
 **Nachweis (Stand dieses Pull Requests):**
-- Selbsttest: alle 17 Fälle richtig erkannt („Selbsttest bestanden.“). Jede neue Regel P5–P12 wird von mindestens einem fehlerhaften Fall ausgelöst.
-- `ereignisprotokoll_fifo_konkurrenz.csv` und `ereignisprotokoll_gesamt_konkurrenz.csv`: keine Verstöße; nicht prüfbar P6–P10 und P12 (keine Montage- und Entzugsereignisse).
+- Selbsttest: 23 Fälle bestanden („Selbsttest bestanden.“), davon 4 korrekte Abläufe ohne Verstoß. **Jeder Fall muss genau die erwarteten Regeln auslösen** (nicht nur mindestens). Jede Regel P1–P12 hat mindestens einen eigenen fehlerhaften Fall; nur „Lieferung an falsche Station“ löst bewusst zwei Regeln aus (P11 und P6 als Folgefehler).
+- `ereignisprotokoll_fifo_konkurrenz.csv` und `ereignisprotokoll_gesamt_konkurrenz.csv`: keine Verstöße; nicht prüfbar P6–P10 und P12 (keine Montage- und Entzugsereignisse); P5 bedingt prüfbar (kein `box_entnommen`).
 
 ## 5. Grenzen
 
 - **Montageregeln (P6–P10) sind erst prüfbar,** wenn die Simulation Montageereignisse schreibt.
-- **P6 und P10 prüfen Satzzuordnungen nur,** wenn `lieferbereit` die Angabe `saetze=…` enthält. Fehlt sie, wird nur geprüft, ob überhaupt eine Box an der Station steht.
+- **P6, P7 (je Box) und P10 prüfen Satzzuordnungen nur,** wenn `lieferbereit` die Angabe `saetze=…` enthält. Fehlt sie, wird nur geprüft, ob überhaupt eine Box an der Station steht.
+- **P5 braucht `box_entnommen`.** Solange die Simulation Boxen nie freigibt, prüft P5 keine Überfüllung.
 - **P10 vergleicht die Wiederkehr exakt** mit Weiterfahrt + Umlaufzeit. Kommt das Referenzpaket mit einer anderen Regel (z. B. abhängig vom Weg oder vom Stau), muss P10 angepasst werden, nicht nur der Wert.
 - **Zwischenstationen** (Messen, Kamera) sind nicht modelliert und werden nicht geprüft.
 - **Gleichzeitige Ereignisse** werden in Protokollreihenfolge verarbeitet. Die Regel für gleichzeitige Ereignisse (T3 in `docs/simpy-arbeitsplan.md`) ist noch nicht festgelegt.
@@ -86,6 +88,10 @@ python -m src.pruefung --protokoll <datei> --umlaufzeit 130 # anderes Protokoll,
 
 1. **Ereignisnamen** (Abschnitt 3) mit Moritz abstimmen; danach die Montage in `src/simulation.py` mit diesen Namen protokollieren.
 2. **Satzangabe in `lieferbereit`** (`saetze=…`): Moritz soll sie mitschreiben, damit P6 und P10 vollständig prüfen.
-3. **Referenzpaket:** Weiterfahr- und Wiederkehrregel und Montageprioritäten (Aufgabenstellung S. 4–5). Bis dahin gilt `UMLAUFZEIT` = 150 s (W1).
-4. **Bedarf an RASS1 und RASS3** ist abgeleitet (Abschnitt 2), weil die Teilenummer dort nicht im Schrittparameter steht.
-5. **Regel für gleichzeitige Ereignisse** (T3) festlegen und in P10 berücksichtigen.
+3. **Referenzpaket:** Weiterfahr- und Wiederkehrregel und Montageprioritäten (Aufgabenstellung S. 4–5). Bis dahin gilt `UMLAUFZEIT` RASS2 = 150 s (W1, Spanne 150–195 s); für RASS1 und RASS3 fehlt ein Wert.
+4. **`box_entnommen`** in der Simulation protokollieren, damit P5 voll prüft.
+5. **Abweichung zu T2** in `docs/simpy-arbeitsplan.md`: Dort gilt die Wiederkehr nach 40 s als Testvorgabe; für die Prüfung dieser Tests `--umlaufzeit RASS2=…` passend setzen.
+6. **Bedarf an RASS1 und RASS3** ist abgeleitet (Abschnitt 2), weil die Teilenummer dort nicht im Schrittparameter steht.
+7. **Regel für gleichzeitige Ereignisse** (T3) festlegen und in P10 berücksichtigen.
+
+**Merge-Reihenfolge:** zuerst `viola/datenqualitaet-ueberarbeitung` (liefert die Spalte `saetze`), dann #5, dann #6, dann dieser PR #7.
