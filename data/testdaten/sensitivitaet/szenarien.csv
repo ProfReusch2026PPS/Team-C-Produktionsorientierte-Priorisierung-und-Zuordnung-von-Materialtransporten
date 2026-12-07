@@ -1,0 +1,34 @@
+﻿szenario;parameter;wert;einheit;rolle;quelle
+PW-fahrzeit-niedrig;fahrzeit_PICKSORT_RASS1;99;s;Parameterwahl;"ergebnisse/parametertabelle.csv Zeile 7, Spalte q1 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+PW-fahrzeit-niedrig;fahrzeit_PICKSORT_RASS2;103;s;Parameterwahl;"ergebnisse/parametertabelle.csv Zeile 8, Spalte q1 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+PW-fahrzeit-niedrig;fahrzeit_PICKSORT_RASS3;103;s;Parameterwahl;"ergebnisse/parametertabelle.csv Zeile 9, Spalte q1 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+PW-fahrzeit-niedrig;eingangsdaten;data/testdaten/konkurrenz_2rass;;Parameterwahl;vorhandener Testdatensatz (README Zeile 165 ff., docs/parameter-und-testdaten.md)
+PW-fahrzeit-basis;fahrzeit_PICKSORT_RASS1;123;s;Parameterwahl;"ergebnisse/parametertabelle.csv Zeile 7, Spalte wert (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+PW-fahrzeit-basis;fahrzeit_PICKSORT_RASS2;132;s;Parameterwahl;"ergebnisse/parametertabelle.csv Zeile 8, Spalte wert (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+PW-fahrzeit-basis;fahrzeit_PICKSORT_RASS3;141;s;Parameterwahl;"ergebnisse/parametertabelle.csv Zeile 9, Spalte wert (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+PW-fahrzeit-basis;eingangsdaten;data/testdaten/konkurrenz_2rass;;Parameterwahl;vorhandener Testdatensatz (README Zeile 165 ff., docs/parameter-und-testdaten.md)
+PW-fahrzeit-hoch;fahrzeit_PICKSORT_RASS1;171;s;Parameterwahl;"ergebnisse/parametertabelle.csv Zeile 7, Spalte q3 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+PW-fahrzeit-hoch;fahrzeit_PICKSORT_RASS2;158;s;Parameterwahl;"ergebnisse/parametertabelle.csv Zeile 8, Spalte q3 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+PW-fahrzeit-hoch;fahrzeit_PICKSORT_RASS3;203;s;Parameterwahl;"ergebnisse/parametertabelle.csv Zeile 9, Spalte q3 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+PW-fahrzeit-hoch;eingangsdaten;data/testdaten/konkurrenz_2rass;;Parameterwahl;vorhandener Testdatensatz (README Zeile 165 ff., docs/parameter-und-testdaten.md)
+AP-fahrzeit-niedrig;fahrzeit_PICKSORT_RASS1;99;s;abschließende Prüfung;"ergebnisse/parametertabelle.csv Zeile 7, Spalte q1 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+AP-fahrzeit-niedrig;fahrzeit_PICKSORT_RASS2;103;s;abschließende Prüfung;"ergebnisse/parametertabelle.csv Zeile 8, Spalte q1 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+AP-fahrzeit-niedrig;fahrzeit_PICKSORT_RASS3;103;s;abschließende Prüfung;"ergebnisse/parametertabelle.csv Zeile 9, Spalte q1 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+AP-fahrzeit-niedrig;eingangsdaten;basisfall, stressfall_1, stressfall_2;;abschließende Prüfung;ANNAHME: Eingangsdaten der Versuche (Aufgabenstellung S. 5), von Moritz noch anzulegen
+AP-fahrzeit-basis;fahrzeit_PICKSORT_RASS1;123;s;abschließende Prüfung;"ergebnisse/parametertabelle.csv Zeile 7, Spalte wert (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+AP-fahrzeit-basis;fahrzeit_PICKSORT_RASS2;132;s;abschließende Prüfung;"ergebnisse/parametertabelle.csv Zeile 8, Spalte wert (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+AP-fahrzeit-basis;fahrzeit_PICKSORT_RASS3;141;s;abschließende Prüfung;"ergebnisse/parametertabelle.csv Zeile 9, Spalte wert (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+AP-fahrzeit-basis;eingangsdaten;basisfall, stressfall_1, stressfall_2;;abschließende Prüfung;ANNAHME: Eingangsdaten der Versuche (Aufgabenstellung S. 5), von Moritz noch anzulegen
+AP-fahrzeit-hoch;fahrzeit_PICKSORT_RASS1;171;s;abschließende Prüfung;"ergebnisse/parametertabelle.csv Zeile 7, Spalte q3 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+AP-fahrzeit-hoch;fahrzeit_PICKSORT_RASS2;158;s;abschließende Prüfung;"ergebnisse/parametertabelle.csv Zeile 8, Spalte q3 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+AP-fahrzeit-hoch;fahrzeit_PICKSORT_RASS3;203;s;abschließende Prüfung;"ergebnisse/parametertabelle.csv Zeile 9, Spalte q3 (Szenarioannahme aus Lieferzeit-Proxy; symmetrisch auch als Leerfahrt)"
+AP-fahrzeit-hoch;eingangsdaten;basisfall, stressfall_1, stressfall_2;;abschließende Prüfung;ANNAHME: Eingangsdaten der Versuche (Aufgabenstellung S. 5), von Moritz noch anzulegen
+alle;robotinos_aktiv;2;Stück;beide;ergebnisse/parametertabelle.csv Zeile 13 (Beobachtung, vom Team am 25.11.2026 bestätigt)
+alle;robotino_startposition;PICKSORT;;beide;data/testdaten/konkurrenz_2rass/fahrzeuge.csv (ANNAHME, Befundregister Zeile 15)
+alle;beladen_entladen;0;s;beide;ergebnisse/parametertabelle.csv Zeile 11 (Szenarioannahme: in Fahrzeit enthalten)
+alle;montagedauer_RASS1;136;s;beide;ergebnisse/parametertabelle.csv Zeile 2
+alle;montagedauer_RASS2;121;s;beide;ergebnisse/parametertabelle.csv Zeile 3
+alle;montagedauer_RASS3;63;s;beide;ergebnisse/parametertabelle.csv Zeile 4
+alle;boxplaetze_je_RASS;2;Plätze;beide;ergebnisse/parametertabelle.csv Zeilen 14–16
+alle;umlaufzeit_RASS2;150;s;beide;docs/montage-rass2-boxinhalt-wiederkehr.md, ANNAHME W1 (PR #5), bis Referenzpaket
+alle;dauern;fest;;beide;Aufgabenstellung S. 7: Hauptvergleich mit festen Dauern
