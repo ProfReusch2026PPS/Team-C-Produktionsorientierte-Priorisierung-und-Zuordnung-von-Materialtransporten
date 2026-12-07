@@ -1,6 +1,6 @@
 """Szenarien der Sensitivitätsanalyse laden (data/testdaten/sensitivitaet/szenarien.csv).
 
-Variiert wird nur die Fahrzeit PICKSORT <-> RASS (Q1 / Median / Q3 je Station aus
+Variiert wird nur die Fahrzeit PICKSORT <-> RASS (Median je Station × 0,7786 / 1 / 1,3053, aus
 ergebnisse/parametertabelle.csv). Alle übrigen Werte stehen mit szenario = "alle" in derselben
 Datei und bleiben konstant. Erläuterung: docs/sensitivitaetsszenarien.md
 

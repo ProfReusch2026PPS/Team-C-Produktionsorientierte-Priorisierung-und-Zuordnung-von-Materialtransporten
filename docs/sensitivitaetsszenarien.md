@@ -9,29 +9,34 @@ Arbeitspaket A (Viola) für Arbeitspaket C (Moritz). Szenariotabelle: [`data/tes
 **Vorgaben:**
 - Aufgabenstellung S. 5 (Team C): „Variieren Sie zusätzlich unsichere Fahrdauern oder Werkstückankunftszeiten.“
 - Aufgabenstellung S. 7: „Untersuchen Sie eine wesentliche Datenunsicherheit oder Bereinigungsentscheidung aus Ihrer Datenanalyse.“
-- `README.md` Zeile 299 und `docs/simpy-arbeitsplan.md` Zeile 62 nennen ebenfalls die Fahrdauern.
+- `README.md`, Abschnitt „Vergleichsversuche und Sensitivität“, und `docs/simpy-arbeitsplan.md`, Abschnitt „Versuchsplan und Übergaben“, nennen ebenfalls die Fahrdauern.
 
 **Auswahl: Fahrzeit PICKSORT ↔ RASS.** Begründung:
-1. **Wesentliche Datenunsicherheit aus unserer Datenanalyse.** Fahrzeiten stehen nicht im MES (`TransportTime` = 0, Befundregister Zeilen 6–7). Unsere Werte sind eine Szenarioannahme aus dem Lieferzeit-Proxy (Befundregister Zeile 14, `docs/parameter-und-testdaten.md` Zeile 24). Der Proxy enthält Warten und Übergabe, die reine Fahrt ist eher kürzer.
+1. **Wesentliche Datenunsicherheit aus unserer Datenanalyse.** Fahrzeiten stehen nicht im MES (Befundregister: „TransportTime = 0“ in `tblstepdef` und `tblfinstep`). Unsere Werte sind eine Szenarioannahme aus dem Lieferzeit-Proxy (Befundregister: „Fahrzeit PICKSORT <-> RASS nicht im MES“; `docs/parameter-und-testdaten.md`, Abschnitt „Entscheidungen“).
 2. **Direkter Bezug zur Planungsfrage.** Die Referenzregeln entscheiden über die Leerfahrtdauer, und die Fahrzeit bestimmt, ob eine Lieferung rechtzeitig ankommt.
 3. **Die Simulation kann sie heute schon variieren.** `Modell` in `src/simulation.py` nimmt eine Fahrzeitfunktion entgegen (`fahrzeit_fn`).
 
 **Nicht ausgewählt:**
 - **Werkstückankunftszeiten:** im Konkurrenzfall als Szenarioannahme gesetzt, nicht aus einer Datenanalyse abgeleitet. Werkstückankünfte sind in der Simulation noch nicht modelliert.
-- **Umlaufzeit bei Materialmangel (W1):** keine Datenunsicherheit, sondern eine fehlende Vorgabe, die laut Aufgabenstellung S. 4 das Referenzpaket festlegt.
-- **Montagedauern:** Für das Produkt WPNo 1000 streuen sie kaum (RASS2 Q1–Q3 121–122 s, `ergebnisse/parametertabelle.csv` Zeilen 2–4).
+- **Umlaufzeit bei Materialmangel (W1):** keine Datenunsicherheit, sondern eine fehlende Vorgabe, die laut Aufgabenstellung S. 4 das Referenzpaket festlegt. Bis dahin wird sie mit der Spanne 150–195 s geführt (`docs/montage-rass2-boxinhalt-wiederkehr.md`, PR #5), aber nicht als Sensitivitätsgröße variiert.
+- **Montagedauern:** für das Produkt WPNo 1000 eng um den Median (RASS2 Q1–Q3 121–122 s, RASS3 62–64 s). An RASS1 gibt es aber Ausreißer: 15 von 87 Durchläufen dauern länger als 300 s, vermutlich Störungen (`ergebnisse/parametertabelle.csv`, Parameter `montagedauer_RASS1`, Spalte „bereinigung“). Für die Planungsfrage ist die Fahrzeit trotzdem die wichtigere Größe, weil sie jede Zuordnung betrifft und nicht nur einzelne Störfälle.
 
 ## 2. Werte je Szenario
 
-Quelle aller Fahrzeiten: `ergebnisse/parametertabelle.csv`, Zeilen 7–9 (n = 84 / 77 / 68 Kommissionieraufträge). Die Werte gelten symmetrisch, also auch für die Leerfahrt.
+> **⚠ ANNAHME · Gemeinsamer Faktor auf die Mediane je Station.**
+> - **basis:** Median je Station (`ergebnisse/parametertabelle.csv`, Parameter `fahrzeit_PICKSORT_RASS1` bis `_RASS3`; n = 84 / 77 / 68).
+> - **niedrig / hoch:** Median × Faktor. Die Faktoren stammen aus der Verteilung über alle 229 Kommissionieraufträge (Parameter `fahrzeit_sensitivitaet`: Q1 102 s, Median 131 s, Q3 171 s): niedrig = 102/131 = **0,7786**, hoch = 171/131 = **1,3053**.
+>
+> Begründung: So wird genau eine Größe variiert, alle Stufen beruhen auf derselben, größeren Stichprobe, und die Reihenfolge der Stationen bleibt erhalten. Die früheren Quartile je Station kehrten die Reihenfolge in „hoch“ um (RASS1 171 s über RASS2 158 s).
+> Einschränkung: Der Proxy enthält Warten auf ein Fahrzeug und Übergabe. Q1 ist deshalb **keine Untergrenze der reinen Fahrt**; „niedrig“ ist eine günstige Variante, kein Mindestwert.
 
-| Stufe | Spalte | RASS1 | RASS2 | RASS3 |
-|---|---|---:|---:|---:|
-| niedrig | q1 | 99 s | 103 s | 103 s |
-| basis | wert (Median) | 123 s | 132 s | 141 s |
-| hoch | q3 | 171 s | 158 s | 203 s |
+| Stufe | RASS1 | RASS2 | RASS3 |
+|---|---:|---:|---:|
+| niedrig (× 0,7786) | 96 s | 103 s | 110 s |
+| basis (Median) | 123 s | 132 s | 141 s |
+| hoch (× 1,3053) | 161 s | 172 s | 184 s |
 
-Stationsgenaue Quartile statt des Gesamtwerts (Zeile 10: 102 / 131 / 171 s), weil die Stationen unterschiedlich weit entfernt sind und RASS3 nach oben deutlich stärker streut.
+Die Werte gelten symmetrisch, also auch für die Leerfahrt.
 
 ## 3. Was in allen Szenarien gleich bleibt
 
@@ -39,15 +44,15 @@ Zeilen mit `szenario = alle` in der CSV:
 
 | Parameter | Wert | Quelle |
 |---|---|---|
-| aktive Robotinos | 2 (R24, R25) | Parametertabelle Zeile 13 |
-| Startposition | PICKSORT | ANNAHME, Befundregister Zeile 15 |
-| Be- und Entladen | 0 s (in Fahrzeit enthalten) | Parametertabelle Zeile 11 |
-| Montagedauer RASS1 / RASS2 / RASS3 | 136 / 121 / 63 s | Parametertabelle Zeilen 2–4 |
-| Boxplätze je RASS | 2 | Parametertabelle Zeilen 14–16 |
-| Umlaufzeit RASS2 | 150 s | ANNAHME W1, `docs/montage-rass2-boxinhalt-wiederkehr.md` (PR #5) |
+| aktive Robotinos | 2 (R24, R25) | Parametertabelle, `robotinos_aktiv`: aus Statusmeldungen abgeleitet, vom Team als plausibel bewertet, nicht im Labor bestätigt |
+| Startposition | PICKSORT | ANNAHME, Befundregister „Startposition der Robotinos nicht protokolliert“ |
+| Be- und Entladen | 0 s (in Fahrzeit enthalten) | Parametertabelle, `beladen_entladen` |
+| Montagedauer RASS1 / RASS2 / RASS3 | 136 / 121 / 63 s | Parametertabelle, `montagedauer_RASS1` bis `_RASS3` |
+| Boxplätze je RASS | 2 | Parametertabelle, `boxplaetze_RASS1` bis `_RASS3` (MES-Stammdaten, im Labor nicht bestätigt) |
+| Umlaufzeit RASS2 | 150 s (Spanne 150–195 s) | ANNAHME W1, `docs/montage-rass2-boxinhalt-wiederkehr.md` (PR #5) |
 | Dauern | fest, nicht zufällig | Aufgabenstellung S. 7: „Der Hauptvergleich verwendet feste Dauern.“ |
 
-Innerhalb eines Vergleichs ändern sich nur die Regel und die Fahrzeitstufe (Aufgabenstellung S. 7; `README.md` Zeile 301).
+Innerhalb eines Vergleichs ändern sich nur die Regel und die Fahrzeitstufe (Aufgabenstellung S. 7; `README.md`, Abschnitt „Vergleichsversuche und Sensitivität“).
 
 ## 4. Trennung von Parameterwahl und abschließender Prüfung
 
@@ -55,9 +60,20 @@ Aufgabenstellung S. 7: „Parameterwahl und abschließende Prüfung erfolgen auf
 
 > **⚠ ANNAHME (Auslegung) · Getrennt wird über die Eingangsdaten, nicht über die Fahrzeitstufen.**
 > - **Parameterwahl** (`PW-…`): Konkurrenzfall `data/testdaten/konkurrenz_2rass`. Hier stimmt Orkun die eigene produktionsorientierte Regel ab.
-> - **Abschließende Prüfung** (`AP-…`): Basisfall, Stressfall 1 und Stressfall 2 (Aufgabenstellung S. 5). Diese Datensätze legt Moritz noch an; sie dürfen nicht zum Abstimmen der Regel benutzt werden.
+> - **Abschließende Prüfung** (`AP-…`): Basisfall, Stressfall 1 und Stressfall 2 (Aufgabenstellung S. 5). Diese Datensätze dürfen nicht zum Abstimmen der Regel benutzt werden.
 >
 > Begründung: Wird eine Regel auf denselben Daten abgestimmt und bewertet, wirkt sie besser, als sie ist. Die Fahrzeitstufen sind in beiden Rollen gleich, damit die Ergebnisse vergleichbar bleiben. Die Aufgabenstellung sagt nicht ausdrücklich, *wie* getrennt wird. Von Viola am 07.12.2026 bestätigt; Bestätigung durch Moritz und Orkun im Review von PR #6.
+
+> **⚠ ANNAHME · Wer die Eingangsdaten für Basisfall und Stressfälle anlegt, ist nicht festgelegt.**
+> In `README.md` (Team-Tabelle, Arbeitspaket C) steht, dass Moritz Basisfall, zwei Stressfälle und Sensitivitätsanalyse **durchführt**; im Abschnitt „Zusammenarbeit und nächste Schritte“ steht nur, dass Viola **einen gemeinsamen Testdatensatz** bereitstellt. Auch `docs/simpy-arbeitsplan.md` sagt nicht, wer die Eingangsdaten **anlegt**. Hier wird angenommen, dass sie im Arbeitspaket C entstehen, weil sie eng an die Versuchsdurchführung gebunden sind.
+> **Frage an Moritz:** Legst du die Eingangsdaten für Basisfall und Stressfälle an, oder soll das Arbeitspaket A sie aus den MES-Daten ableiten?
+
+**Vorschlag: Wie sich die Datensätze der abschließenden Prüfung unterscheiden müssen.** Der Konkurrenzfall (Parameterwahl) ähnelt einem Stressfall 1. Damit die abschließende Prüfung nicht auf „fast denselben“ Daten läuft:
+1. **Vorab erzeugen und einfrieren,** bevor die eigene Regel abgestimmt wird (Aufgabenstellung S. 7: „vorab erzeugte Eingangs- und Dauerverläufe“). Änderungen danach nur mit Begründung und Commit-Hinweis.
+2. **Andere Zeitpunkte,** nicht durch kleines Verschieben des Konkurrenzfalls gewonnen: andere Bereitstellungsfolge, andere Werkstückankünfte, andere Zahl von Aufträgen.
+3. **Andere Stationspaarungen** für Stressfall 1, z. B. RASS2 und RASS3 statt RASS1 und RASS2, damit eine auf RASS1/RASS2 abgestimmte Regel nicht im Vorteil ist.
+4. **Gleiche Struktur und Ressourcen** wie im Hauptvergleich (2 Robotinos, Boxplätze, feste Dauern), damit nur die Eingangsdaten verschieden sind.
+5. **Stressfall 2** (Fahrzeugentzug) gibt es in der Parameterwahl gar nicht; er ist damit von sich aus getrennt.
 
 ## 5. Aufruf
 
@@ -75,26 +91,28 @@ for s in szenarien("Parameterwahl"):                     # PW-fahrzeit-niedrig /
                fahrzeit_fn=fahrzeit_fn(s), beladezeit=0, entladezeit=0)
 ```
 
-**Was in `src/simulation.py` noch fehlt:**
+**Was in `src/simulation.py` noch fehlt (Vorschlag an Moritz, die Datei ändere ich nicht):**
 1. Auswahl eines Sensitivitätsszenarios beim Aufruf, z. B. `--fahrzeit PW-fahrzeit-hoch`, und den Szenarionamen im Dateinamen des Ereignisprotokolls.
-2. Werkstückankünfte, Montage und Weiterfahrt mit Umlaufzeit (bisher TODO in `src/simulation.py`, Zeilen 6–7); erst dann wirkt sich die Fahrzeit auf verpasste Bearbeitungen aus.
-3. Die Eingangsdaten für Basisfall und Stressfälle (für die `AP-`Szenarien).
+2. Werkstückankünfte, Montage und Weiterfahrt mit Umlaufzeit (bisher TODO im Kopf von `src/simulation.py`); erst dann wirkt sich die Fahrzeit auf verpasste Bearbeitungen aus.
+3. Die Eingangsdaten für Basisfall und Stressfälle (für die `AP-`Szenarien, siehe Abschnitt 4).
 
 ## 6. Vorschau: Wirkung im Konkurrenzfall
 
-Handrechnung mit `regel_fifo` und `regel_gesamt` aus `src/planer.py` (Ankunft der Box an der Station). Ersetzt nicht die Simulation.
+Handrechnung mit `regel_fifo` und `regel_gesamt` aus `src/planer.py` (Ankunft der Box an der Station). Ersetzt nicht die Simulation. Bedarf laut `werkstueckbedarf.csv`: RASS1 ab 130 s (P1.1), RASS2 ab 300 s (P1.1).
 
-| Szenario | Ankunft L1 / L2 / L3 / L4 | L3 zu spät (Bedarf ab 300 s) | Leerfahrt gesamt |
-|---|---|---:|---:|
-| PW-fahrzeit-niedrig | 99 / 109 / 301 / 311 s | 1 s | 198 s |
-| PW-fahrzeit-basis | 123 / 133 / 378 / 388 s | 78 s | 246 s |
-| PW-fahrzeit-hoch | 171 / 181 / 500 / 510 s | 200 s | 342 s |
+| Szenario | Ankunft L1 / L2 / L3 / L4 | L1 zu spät (Bedarf ab 130 s) | L3 zu spät (Bedarf ab 300 s) | Leerfahrt gesamt |
+|---|---|---:|---:|---:|
+| PW-fahrzeit-niedrig | 96 / 106 / 295 / 305 s | 0 s | 0 s (5 s Puffer) | 192 s |
+| PW-fahrzeit-basis | 123 / 133 / 378 / 388 s | 0 s | 78 s | 246 s |
+| PW-fahrzeit-hoch | 161 / 171 / 494 / 504 s | **31 s** | 194 s | 322 s |
 
-Beide Referenzregeln entscheiden in allen drei Stufen gleich. Auch im günstigsten Fall kommt L3 knapp zu spät; mit der Weiterfahrtregel (W1–W3) kostet schon 1 s Verspätung eine ganze Runde. Die Fahrzeitstufe verändert also das Ergebnis deutlich.
+Beide Referenzregeln entscheiden in allen drei Stufen gleich. In „hoch“ kommt **auch L1 zu spät** (161 s > 130 s), dann fehlt das Material an beiden Stationen. In „niedrig“ ist die RASS2-Box knapp rechtzeitig. Ob eine Lieferung rechtzeitig ist, kippt also innerhalb der untersuchten Spanne; mit der Weiterfahrtregel kostet jede Verspätung eine ganze Runde.
 
 ## 7. Offene Punkte
 
 1. **Trennung Parameterwahl / abschließende Prüfung** (Abschnitt 4): von Viola bestätigt, Bestätigung durch Moritz und Orkun offen.
-2. **Eingangsdaten für Basisfall und Stressfälle** fehlen noch (Moritz).
+2. **Wer die Eingangsdaten für Basisfall und Stressfälle anlegt** (Abschnitt 4): Frage an Moritz.
 3. **Umlaufzeit, Weiterfahrtweg und Montageprioritäten** hängen am fehlenden **Referenzpaket** (Aufgabenstellung S. 4–5). Kommt es, ändert sich der konstante Wert `umlaufzeit_RASS2`, nicht die Fahrzeitszenarien.
-4. **Fahrzeiten messen:** Ein paar Stoppuhrmessungen PICKSORT → RASS im Labor würden die Annahme durch eine Beobachtung ersetzen und die Spannweite eingrenzen.
+4. **Fahrzeiten messen:** Ein paar Stoppuhrmessungen PICKSORT → RASS im Labor würden die Annahme durch eine Beobachtung ersetzen und die Spanne eingrenzen.
+
+**Merge-Reihenfolge:** zuerst `viola/datenqualitaet-ueberarbeitung` (Spalte `saetze`, umbenannte Auftragsspalten), dann #5, dann dieser PR #6, dann #7.
