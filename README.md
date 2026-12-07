@@ -181,7 +181,7 @@ Die Testdatensätze liegen in `data/testdaten/`, Erläuterungen in [`docs/parame
 
 - [ ] **Moritz:** `simuliere()` nutzt `werkstueckbedarf.csv` noch nicht; `fahrzeit_fn` ist nicht an die Kommandozeile angebunden (Vorschlag: `--fahrzeit PW-fahrzeit-hoch`, siehe [`docs/sensitivitaetsszenarien.md`](docs/sensitivitaetsszenarien.md)).
 - [ ] **Moritz:** Ereignisnamen für die Montage bestätigen oder ändern: `werkstueck_ankunft`, `bearbeitung_verpasst` (`grund=material|station_belegt|vorgaenger`), `weiterfahrt`, `montage_start`, `komponente_verbraucht`, `montage_ende`, `box_entnommen` (siehe [`docs/pruefprogramm.md`](docs/pruefprogramm.md)). Ohne `box_entnommen` ist die Prüfung der Boxplätze (P5) nur bedingt möglich.
-- [ ] **Moritz:** Wer legt die Eingangsdaten für Basisfall und Stressfälle an?
+- [x] Moritz erstellt die Eingabedateien für den Basisfall und beide Stressfälle. Mit Viola am 07.12.2026 vereinbart. Der Bearbeitungsstand steht unter M5 im [SimPy-Arbeitsplan](docs/simpy-arbeitsplan.md).
 - [ ] **Moritz und Viola:** Umlaufzeit für T2 (40 s im Arbeitsplan) und Standard der Prüfung (150 s, Spanne 150–195 s) abstimmen; für T2 beim Prüfen `--umlaufzeit RASS2=40` setzen.
 - [ ] **Orkun:** `regel_produktion` bekommt bisher keinen Zustand (Werkstückbedarf); welche Angaben braucht die Regel?
 - [ ] **Labor/Lehrperson:** Weg eines Werkstückträgers an Station 10 (direkt nach 11 oder über 8 → 9 → 10) und Umlaufzeit oder Bandgeschwindigkeit (Frage in [`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md), „Offene Punkte“).
