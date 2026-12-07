@@ -57,7 +57,7 @@ Aufgabenstellung S. 7: „Parameterwahl und abschließende Prüfung erfolgen auf
 > - **Parameterwahl** (`PW-…`): Konkurrenzfall `data/testdaten/konkurrenz_2rass`. Hier stimmt Orkun die eigene produktionsorientierte Regel ab.
 > - **Abschließende Prüfung** (`AP-…`): Basisfall, Stressfall 1 und Stressfall 2 (Aufgabenstellung S. 5). Diese Datensätze legt Moritz noch an; sie dürfen nicht zum Abstimmen der Regel benutzt werden.
 >
-> Begründung: Wird eine Regel auf denselben Daten abgestimmt und bewertet, wirkt sie besser, als sie ist. Die Fahrzeitstufen sind in beiden Rollen gleich, damit die Ergebnisse vergleichbar bleiben. Die Aufgabenstellung sagt nicht ausdrücklich, *wie* getrennt wird; bitte im Team bestätigen.
+> Begründung: Wird eine Regel auf denselben Daten abgestimmt und bewertet, wirkt sie besser, als sie ist. Die Fahrzeitstufen sind in beiden Rollen gleich, damit die Ergebnisse vergleichbar bleiben. Die Aufgabenstellung sagt nicht ausdrücklich, *wie* getrennt wird. Von Viola am 07.12.2026 bestätigt; Bestätigung durch Moritz und Orkun im Review von PR #6.
 
 ## 5. Aufruf
 
@@ -94,7 +94,7 @@ Beide Referenzregeln entscheiden in allen drei Stufen gleich. Auch im günstigst
 
 ## 7. Offene Punkte
 
-1. **Trennung Parameterwahl / abschließende Prüfung** (Abschnitt 4): Auslegung im Team bestätigen.
+1. **Trennung Parameterwahl / abschließende Prüfung** (Abschnitt 4): von Viola bestätigt, Bestätigung durch Moritz und Orkun offen.
 2. **Eingangsdaten für Basisfall und Stressfälle** fehlen noch (Moritz).
 3. **Umlaufzeit, Weiterfahrtweg und Montageprioritäten** hängen am fehlenden **Referenzpaket** (Aufgabenstellung S. 4–5). Kommt es, ändert sich der konstante Wert `umlaufzeit_RASS2`, nicht die Fahrzeitszenarien.
 4. **Fahrzeiten messen:** Ein paar Stoppuhrmessungen PICKSORT → RASS im Labor würden die Annahme durch eine Beobachtung ersetzen und die Spannweite eingrenzen.
