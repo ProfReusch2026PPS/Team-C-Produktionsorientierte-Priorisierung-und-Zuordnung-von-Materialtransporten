@@ -111,24 +111,34 @@ class Modell:
             self.verbrauchte_saetze.add((werkstueck, station))
         return box_id
 
-    def werkstueck_ankunft(self, werkstueck, station, ankunftszeit, montage_dauer):
+    def werkstueck_ankunft(self, werkstueck, station, ankunftszeit, montage_dauer,
+                           *, umlaufdauer=None):
         yield self.env.timeout(ankunftszeit - self.env.now)
-        self.protokoll("werkstueck_ankunft", werkstueck, station)
 
-        box_id = self.verbrauche_materialsatz(werkstueck, station)
-        if box_id is not None:
-            self.protokoll("montage_start", werkstueck, station, zustand=f"box={box_id}")
+        while True:
+            self.protokoll("werkstueck_ankunft", werkstueck, station)
+            box_id = self.verbrauche_materialsatz(werkstueck, station)
 
-            for pno in KOMPONENTEN_JE_SATZ[station]:
-                self.protokoll(
-                    "komponente_verbraucht",
-                    werkstueck,
-                    station,
-                    zustand=f"box={box_id} pno={pno}",
-                )
+            if box_id is not None:
+                break
 
-            yield self.env.timeout(montage_dauer)
-            self.protokoll("montage_ende", werkstueck, station)
+            self.protokoll("bearbeitung_verpasst", werkstueck, station,
+                           zustand="grund=material")
+            self.protokoll("weiterfahrt", werkstueck, station)
+
+            if umlaufdauer is None:
+                return
+            yield self.env.timeout(umlaufdauer)
+
+        self.protokoll("montage_start", werkstueck, station, zustand=f"box={box_id}")
+        for pno in KOMPONENTEN_JE_SATZ[station]:
+            self.protokoll(
+                "komponente_verbraucht", werkstueck, station,
+                zustand=f"box={box_id} pno={pno}",
+            )
+
+        yield self.env.timeout(montage_dauer)
+        self.protokoll("montage_ende", werkstueck, station)
 
     def transport(self, fz, lf):
         yield self.env.timeout(self.fahrzeit(self.pos[fz], lf["abholort"]))
@@ -164,7 +174,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
         )
     elif szenario == "demo":
         m = Modell(env, regel, DEMO_FAHRZEUGE, DEMO_LIEFERUNGEN)
-    elif szenario == "t1":
+    elif szenario in ("t1", "t2"):
         from .testdatensatz import KONKURRENZ, lade_testdatensatz
 
         _, _, lieferungen, bedarf = lade_testdatensatz(KONKURRENZ)
@@ -174,14 +184,15 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
             if zeile["werkstueck"] == "P1.1" and zeile["station"] == "RASS1"
         )
 
-        # T1-Testvorgabe: Box bei 15 s an RASS1, Werkstückankunft bei 20 s.
+        lastfahrzeit = 15 if szenario == "t1" else 25
         m = Modell(
             env, regel, {"R24": box["abholort"]}, [box],
-            fahrzeit_fn=lambda start, ziel: 0 if start == ziel else 15,
+            fahrzeit_fn=lambda start, ziel: 0 if start == ziel else lastfahrzeit,
             beladezeit=0, entladezeit=0,
         )
         env.process(m.werkstueck_ankunft(
-            "P1.1", "RASS1", 20, int(auftrag["montage_dauer"])
+            "P1.1", "RASS1", 20, int(auftrag["montage_dauer"]),
+            umlaufdauer=20 if szenario == "t2" else None,
         ))
     else:
         raise ValueError(f"Unbekanntes Szenario: {szenario}")
@@ -192,7 +203,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1"], default="demo")
+    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)
