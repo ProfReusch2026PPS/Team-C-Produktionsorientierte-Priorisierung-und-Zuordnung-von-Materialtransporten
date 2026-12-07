@@ -172,6 +172,16 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
             env, regel, fahrzeuge, lieferungen,
             fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0,
         )
+    elif szenario == "t4":
+        from .testdatensatz import KONKURRENZ, lade_testdatensatz
+
+        fahrzeuge, fahrzeit_fn, lieferungen, _ = lade_testdatensatz(KONKURRENZ)
+        # T4: Zwei Lieferungen sind ab 0 s bereit, nur R24 ist verfuegbar.
+        boxen = [dict(lf, bereit=0) for lf in lieferungen if lf["id"] in ("L1", "L2")]
+        m = Modell(
+            env, regel, {"R24": fahrzeuge["R24"]}, boxen,
+            fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0,
+        )
     elif szenario == "demo":
         m = Modell(env, regel, DEMO_FAHRZEUGE, DEMO_LIEFERUNGEN)
     elif szenario in ("t1", "t2"):
@@ -203,7 +213,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2"], default="demo")
+    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t4"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)
