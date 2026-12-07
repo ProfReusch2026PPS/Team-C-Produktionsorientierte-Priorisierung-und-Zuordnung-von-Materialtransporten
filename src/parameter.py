@@ -118,6 +118,12 @@ def berechne(dump):
                          f"tblbuffer ResourceId {rid} 'Box': Rows {b.Rows} × Columns {b.Columns}", "",
                          "ANNAHME: Stammdaten entsprechen der Anlage. Vom Team am 25.11.2026 als korrekt bewertet, "
                          "nicht im Labor bestätigt"))
+    out.append(zeile("umlaufzeit_RASS1_bis_RASS3", 150, "s", "", "", "", "Ableitung",
+                     "tbltopology: geschlossene Schleife 2 -> 3 -> … -> 13 -> 2 mit 10 Abschnitten (W2a) bzw. 13 (W2b) × "
+                     "Median Übergangszeit 15 s (ergebnisse/uebergangszeiten_stationen.csv)", "",
+                     "ANNAHME W1 (docs/montage-rass2-boxinhalt-wiederkehr.md): gilt für RASS1, RASS2 und RASS3, weil alle drei "
+                     "auf derselben Schleife liegen. Spanne 150–195 s je nach Weg an Station 10 (W2). Ersetzt durch das "
+                     "Referenzpaket (Aufgabenstellung S. 4), sobald es vorliegt"))
     out.append(zeile("lade_und_parkregeln", "ausgeblendet", "", "", "", "", "Szenarioannahme",
                      "Aufgabenstellung S. 5: Lade- und Parkregeln „bleiben festgelegt oder werden ausdrücklich ausgeblendet“", "",
                      "ANNAHME: im Modell ausgeblendet. Begründung: im MES keine Lade- oder Parkdaten (tblmachinereport nur "

@@ -30,5 +30,5 @@ alle;montagedauer_RASS1;136;s;beide;ergebnisse/parametertabelle.csv, Parameter m
 alle;montagedauer_RASS2;121;s;beide;ergebnisse/parametertabelle.csv, Parameter montagedauer_RASS2
 alle;montagedauer_RASS3;63;s;beide;ergebnisse/parametertabelle.csv, Parameter montagedauer_RASS3
 alle;boxplaetze_je_RASS;2;Plätze;beide;"ergebnisse/parametertabelle.csv, Parameter boxplaetze_RASS1 bis _RASS3 (MES-Stammdaten tblbuffer; im Labor nicht bestätigt)"
-alle;umlaufzeit_RASS2;150;s;beide;"docs/montage-rass2-boxinhalt-wiederkehr.md, ANNAHME W1 (PR #5); Spanne 150–195 s bis zur Klärung des Wegs an Station 10 und bis zum Referenzpaket"
+alle;umlaufzeit_RASS1_bis_RASS3;150;s;beide;"docs/montage-rass2-boxinhalt-wiederkehr.md, ANNAHME W1; gleiche Schleife für RASS1 bis RASS3; Spanne 150–195 s bis zur Klärung des Wegs an Station 10 und bis zum Referenzpaket"
 alle;dauern;fest;;beide;Aufgabenstellung S. 7: Hauptvergleich mit festen Dauern
