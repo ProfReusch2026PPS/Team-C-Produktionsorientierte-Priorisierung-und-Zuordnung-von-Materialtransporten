@@ -14,7 +14,7 @@ Die Aufgabenverteilung wurde am 19.11.2026 im Team abgestimmt.
 
 Viola hat die Datenqualitätsanalyse der MES-Snapshots vom 09.11.2026 als Skript umgesetzt (`src/datenqualitaet_snapshots.py`). Das Befundregister enthält jetzt alle in der Aufgabenstellung verlangten Prüfarten, eine manuelle Stichprobe (Box 18) und die Verknüpfung Lieferung → Auftrag → Position → Schritt → Boxposition → Station für den Testlauf. Parametertabelle und Testdatensätze kennzeichnen Annahmen ausdrücklich; die Testdaten tragen jetzt die Satzzuordnung (`saetze`). Zusammenfassung: [`docs/datenqualitaet.md`](docs/datenqualitaet.md), Reihenfolge der Skripte: `CODE.md`, Abschnitt „Reihenfolge für Arbeitspaket A“.
 
-In Arbeit (offene Pull Requests): Antwort zu Boxinhalt und Wiederkehr (#5), Sensitivitätsszenarien (#6), erweitertes Prüfprogramm (#7). Offen bleibt das Referenzpaket mit der Weiterfahr- und Wiederkehrregel (Aufgabenstellung S. 4–5).
+Außerdem liegen vor: Boxinhalt, Verbrauch und Testannahmen zur Wiederkehr ([`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md)), Fahrzeitszenarien für die Sensitivitätsanalyse ([`docs/sensitivitaetsszenarien.md`](docs/sensitivitaetsszenarien.md)) und das Prüfprogramm P1–P12 ([`docs/pruefprogramm.md`](docs/pruefprogramm.md)). Rohdaten sind nicht im Repository, da die MES-Abzüge Passwörter enthalten. Was Moritz und Orkun dafür noch erledigen müssen, steht unter [Offene Fragen zu Schnittstellen und Anlagenregeln](#offene-fragen-zu-schnittstellen-und-anlagenregeln-stand-07122026).
 
 ### Arbeitspaket C – Stand 03.12.2026
 
@@ -34,8 +34,6 @@ python -m src.pruefung --protokoll ergebnisse/ereignisprotokoll_gesamt_konkurren
 ## Projektstatus und fachliche Grundlage
 
 **Stand 19.11.2026.** Die Zwischenpräsentation vom 18.11.2026 dokumentiert die Planungsaufgabe, den vorgesehenen Vergleich der drei Transportregeln und erste Befunde aus den MES-Snapshots. Die Umsetzung der Regeln, der SimPy-Simulation und der unabhängigen Prüfung sowie die Vergleichsversuche stehen als nächste Arbeitsschritte an.
-
-> **Code und Datenauswertung:** Ein erstes Projektgerüst (Export, Snapshot-Umwandlung, Datenqualität, Planer mit Referenzregeln 1 und 2, SimPy-Gerüst, unabhängige Prüfung) und ein Befundregister-Entwurf aus den MES-Snapshots vom 09.11. liegen vor, siehe [`CODE.md`](CODE.md) und [`ergebnisse/`](ergebnisse/). Die Simulation im Gerüst arbeitet noch mit Demo-Werten. Rohdaten sind nicht im Repository, da die MES-Abzüge Passwörter enthalten.
 
 Fachliche Grundlage ist `Pruefungsprojekte_IoT_Factory_Studierende(1).pdf`, Stand 30. Oktober 2026: Team C auf Seiten 4–5, gemeinsame Anforderungen und Abgaben auf Seiten 6–7 sowie Arbeitsrahmen und Zwischenstände auf Seite 1.
 
@@ -174,18 +172,22 @@ Die Testdatensätze liegen in `data/testdaten/`, Erläuterungen in [`docs/parame
 
 - [x] **Moritz:** Be- und Entladezeit für den Konkurrenztest auf jeweils 0 s gesetzt. Die vier Ankunftszeiten stimmen mit der Handrechnung überein.
 - [x] **Moritz mit Viola:** Boxinhalt und Verbrauch je Werkstück klären. Trägt eine Box den vollständigen Materialsatz für alle vorgesehenen Werkstücke eines Auftrags an der Station? Ja, präzisiert: Die Box gehört zum Kommissionierauftrag und trägt je einen vollständigen Satz für jedes an der Station zu versorgende Werkstück, auch aus verschiedenen Produktionsaufträgen (am 07.12.2026 aus den MES-Daten belegt, siehe [`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md)).
-- [ ] **Team:** Referenzpaket mit Weiterfahr- und Wiederkehrregel sowie Montageprioritäten bei Prof. Reusch oder Herrn Sliwinski anfragen (Aufgabenstellung S. 4–5). Bis dahin gelten die Testannahmen W1–W3 aus derselben Datei (Umlaufzeit 150–195 s, Weg an Station 10 als Frage an Labor/Lehrperson).
-- [ ] **Orkun:** Darf eine Regel ein freies Fahrzeug kurz zurückhalten, statt sofort eine Vorratslieferung zu fahren? Davon hängt ab, ob die eigene Regel im Konkurrenzfall überhaupt besser sein kann.
 
 #### Offene Fragen zu Schnittstellen und Anlagenregeln (Stand 07.12.2026)
 
-- [ ] **Moritz:** `simuliere()` nutzt `werkstueckbedarf.csv` noch nicht; `fahrzeit_fn` ist nicht an die Kommandozeile angebunden (Vorschlag: `--fahrzeit PW-fahrzeit-hoch`, siehe [`docs/sensitivitaetsszenarien.md`](docs/sensitivitaetsszenarien.md)).
-- [ ] **Moritz:** Ereignisnamen für die Montage bestätigen oder ändern: `werkstueck_ankunft`, `bearbeitung_verpasst` (`grund=material|station_belegt|vorgaenger`), `weiterfahrt`, `montage_start`, `komponente_verbraucht`, `montage_ende`, `box_entnommen` (siehe [`docs/pruefprogramm.md`](docs/pruefprogramm.md)). Ohne `box_entnommen` ist die Prüfung der Boxplätze (P5) nur bedingt möglich.
-- [ ] **Moritz:** Wer legt die Eingangsdaten für Basisfall und Stressfälle an?
-- [ ] **Moritz und Viola:** Umlaufzeit für T2 (40 s im Arbeitsplan) und Standard der Prüfung (150 s, Spanne 150–195 s) abstimmen; für T2 beim Prüfen `--umlaufzeit RASS2=40` setzen.
-- [ ] **Orkun:** `regel_produktion` bekommt bisher keinen Zustand (Werkstückbedarf); welche Angaben braucht die Regel?
-- [ ] **Labor/Lehrperson:** Weg eines Werkstückträgers an Station 10 (direkt nach 11 oder über 8 → 9 → 10) und Umlaufzeit oder Bandgeschwindigkeit (Frage in [`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md), „Offene Punkte“).
-- [ ] **Labor/Lehrperson:** Referenzpaket mit Weiterfahr- und Wiederkehrregel und Montageprioritäten (Aufgabenstellung S. 4–5), siehe Punkt „Team“ oben.
+Was Arbeitspaket A von Moritz und Orkun noch braucht. Nur, was die Aufgabenstellung verlangt oder ohne das der Code bricht; alles andere passt die Prüfung selbst an.
+
+**Schon erledigt** (Branch `moritz/simpy-modell-versuchslaeufe`, Szenario `t1`): Satzangabe in `lieferbereit` (`saetze=…`), Stationsnamen RASS1–RASS3, Ereignisse `werkstueck_ankunft`, `montage_start`, `komponente_verbraucht`, `montage_ende`. Das T1-Protokoll besteht die unabhängige Prüfung ohne Verstöße.
+
+- [ ] **Moritz:** Verpasste Bearbeitung, Weiterfahrt und Wiederkehr bei Materialmangel protokollieren. *Warum:* Aufgabenstellung S. 5 („die ausgefallene Bearbeitungsmöglichkeit [wird] protokolliert und der Werkstückzustand nach der … Weiterfahr- und Wiederkehrregel fortgeschrieben“) und S. 7. *Nachlesen:* Namensvorschlag `bearbeitung_verpasst` (`grund=material|station_belegt|vorgaenger`) und `weiterfahrt` in [`docs/pruefprogramm.md`](docs/pruefprogramm.md), Abschnitt 3; andere Namen übernimmt die Prüfung. Umlaufzeit für RASS1 bis RASS3: 150 s, Spanne 150–195 s (`ergebnisse/parametertabelle.csv`, `umlaufzeit_RASS1_bis_RASS3`).
+- [ ] **Moritz:** Regeln für gleichzeitige Ereignisse (T3), vollen Übergabeplatz (T5) und Fahrzeugentzug (T7) festlegen und dokumentieren. *Warum:* Aufgabenstellung S. 7 („eindeutige Regeln für gleichzeitige Ereignisse“), S. 5 („Übergabeplätze haben begrenzte Kapazitäten“; Versuch „zeitweiser Fahrzeugentzug“, nur im freien Zustand). *Hinweis:* Protokolliert die Simulation kein `box_entnommen`, wertet die Prüfung einen Platz als frei, sobald alle Sätze der Box verbraucht sind ([`docs/pruefprogramm.md`](docs/pruefprogramm.md), Abschnitt 5). Beide Reihenfolgen für T3 akzeptiert die Prüfung.
+- [ ] **Moritz und Orkun:** Neuplanung auch bei Änderung des Produktionsbedarfs (z. B. Werkstückankunft) und welche Angaben `regel_produktion` als `zustand` braucht. *Warum:* Aufgabenstellung S. 5 (neu geplant wird „bei Lieferbereitschaft, Fahrzeugfreigabe und relevanten Änderungen des Produktionsbedarfs“) und S. 4 („Berücksichtigen Sie, ob eine Lieferung eine anstehende Bearbeitung ermöglicht oder zunächst Vorrat erhöht“). *Nachlesen:* Satzangabe `saetze` in `lieferungen.csv`, Bedarf in `werkstueckbedarf.csv` (`bedarf_ab`, `montage_dauer`).
+- [ ] **Orkun:** Darf eine Regel ein freies Fahrzeug kurz zurückhalten, statt sofort eine Vorratslieferung zu fahren? *Warum:* Davon hängt ab, ob die eigene Regel im Konkurrenzfall besser sein kann, und ob der Dispatcher dafür einen weiteren Auslöser braucht.
+- [ ] **Moritz und Orkun:** Trennung bestätigen: Parameterwahl nur im Konkurrenzfall (`PW-…`), abschließende Prüfung mit Basis- und Stressfällen (`AP-…`). *Warum:* Aufgabenstellung S. 7 („Parameterwahl und abschließende Prüfung erfolgen auf getrennten Szenarien“). *Nachlesen:* [`docs/sensitivitaetsszenarien.md`](docs/sensitivitaetsszenarien.md), Abschnitt 4.
+- [ ] **Moritz:** Wer legt die Eingangsdaten für Basisfall und Stressfälle an? *Warum:* Aufgabenstellung S. 7 (ein Basisfall und zwei Stressfälle); laut Team-Tabelle führt Moritz die Versuche durch, wer die Daten anlegt, steht nirgends. *Nachlesen:* [`docs/sensitivitaetsszenarien.md`](docs/sensitivitaetsszenarien.md), Abschnitt 4.
+- [ ] **Labor/Lehrperson:** Referenzpaket mit Weiterfahr- und Wiederkehrregel und Montageprioritäten (Aufgabenstellung S. 4–5) sowie Weg eines Werkstückträgers an Station 10 und Umlaufzeit oder Bandgeschwindigkeit. Bis dahin gelten die Testannahmen W1–W3 (Umlaufzeit 150–195 s). *Nachlesen:* [`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md), „Offene Punkte“.
+
+*Hinweis zum Prüfen von Modelltests:* T2 aus [`docs/simpy-arbeitsplan.md`](docs/simpy-arbeitsplan.md) entspricht einer Umlaufzeit von 20 s an RASS1 (Ankunft 20 s, Wiederkehr bei 40 s). Prüfaufruf: `python -m src.pruefung --protokoll <T2-Protokoll> --umlaufzeit RASS1=20`.
 
 Als theoretische Unterstützung dienen insbesondere die Lehrunterlagen zu Datenverwaltung (Kapitel 02), Reihenfolgeregeln (Kapitel 05), Produktionslogistik (Kapitel 11), MES-Ereignissen (Kapitel 12) und logistischen Zielkonflikten (Kapitel 13). Verbindliche projektspezifische Regeln folgen aus Aufgabenstellung, Referenzpaket und bestätigter Abstimmung.
 
