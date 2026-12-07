@@ -55,7 +55,7 @@ python -m src.datenqualitaet             # Befundregister zum neuesten Export
 python -m src.parameter <Snapshot .sql>  # Parametertabelle neu erzeugen (zuerst)
 python -m src.testdatensatz [<Snapshot .sql>]  # Testdatensätze neu erzeugen (danach)
 python -m src.simulation --regel fifo    # Demo-Simulation (fifo | gesamt | produktion)
-python -m src.pruefung                   # prüft das letzte Ereignisprotokoll
+python -m src.pruefung                   # prüft das FIFO-Protokoll des Konkurrenzfalls (Regeln: docs/pruefprogramm.md)
 python -m src.pruefung --selbsttest      # zeigt, dass die Prüfung Fehler erkennt
 ```
 
