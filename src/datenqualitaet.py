@@ -9,6 +9,11 @@ Referenzen zwischen Tabellen, widersprüchliche Status) ergänzt ihr unten in
 FACHLICHE_PRUEFUNGEN, sobald ihr wisst, welche Tabellen und Felder relevant sind.
 
 Aufruf:  python -m src.datenqualitaet [--export data/raw/<Ordner>]
+         Für die Snapshots: --export data/processed/snapshots/<Name> (CSV aus src.dump_zu_sqlite --csv)
+
+Die fachlichen Prüfungen für die Snapshots vom 09.11.2026 (Zeit, Referenzen, Status, Mengen,
+Verknüpfung) stehen in src/datenqualitaet_snapshots.py; FACHLICHE_PRUEFUNGEN bleibt für
+spätere Live-Exporte.
 """
 import argparse
 from pathlib import Path

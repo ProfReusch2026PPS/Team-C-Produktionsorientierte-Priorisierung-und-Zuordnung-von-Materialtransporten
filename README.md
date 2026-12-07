@@ -10,6 +10,12 @@ Die Aufgabenverteilung wurde am 19.11.2026 im Team abgestimmt.
 | B · Transportregeln und Auswertung | **Orkun Yavas** | Die drei Zuordnungsregeln umsetzen, am Kleinstfall prüfen und die Versuchsergebnisse auswerten. |
 | C · SimPy-Modell und Versuchsläufe | **Moritz Spieker** | Das SimPy-Modell und das Ereignisprotokoll erstellen sowie Basisfall, zwei Stressfälle und Sensitivitätsanalyse durchführen. |
 
+### Arbeitspaket A – Stand 07.12.2026
+
+Viola hat die Datenqualitätsanalyse der MES-Snapshots vom 09.11.2026 als Skript umgesetzt (`src/datenqualitaet_snapshots.py`). Das Befundregister enthält jetzt alle in der Aufgabenstellung verlangten Prüfarten, eine manuelle Stichprobe (Box 18) und die Verknüpfung Lieferung → Auftrag → Position → Schritt → Boxposition → Station für den Testlauf. Parametertabelle und Testdatensätze kennzeichnen Annahmen ausdrücklich; die Testdaten tragen jetzt die Satzzuordnung (`saetze`). Zusammenfassung: [`docs/datenqualitaet.md`](docs/datenqualitaet.md), Reihenfolge der Skripte: `CODE.md`, Abschnitt „Reihenfolge für Arbeitspaket A“.
+
+In Arbeit (offene Pull Requests): Antwort zu Boxinhalt und Wiederkehr (#5), Sensitivitätsszenarien (#6), erweitertes Prüfprogramm (#7). Offen bleibt das Referenzpaket mit der Weiterfahr- und Wiederkehrregel (Aufgabenstellung S. 4–5).
+
 ### Arbeitspaket C – Stand 03.12.2026
 
 Nach der SimPy-Einarbeitung hat Moritz die Transportregeln `fifo` und `gesamt` mit Violas Konkurrenzdatensatz verbunden. In beiden Läufen erreichten L1 und L2 die Station RASS1 bei 123 und 133 s, L3 und L4 die Station RASS2 bei 378 und 388 s. Alle vier Lieferungen wurden abgeschlossen. Die unabhängige Prüfung meldete in beiden CSV-Protokollen keine Verstöße gegen die geprüften Transportregeln.

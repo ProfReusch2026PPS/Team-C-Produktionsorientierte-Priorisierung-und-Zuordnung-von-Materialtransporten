@@ -1,3 +1,5 @@
+> **Überholt (Stand 07.12.2026).** Diese erste Analyse vom 19.11.2026 ist durch [`docs/datenqualitaet.md`](../docs/datenqualitaet.md) und das per Skript erzeugte Befundregister ersetzt. Sie bleibt zur Nachvollziehbarkeit erhalten; Zahlen bitte aus dem Register nehmen.
+
 # Erste Analyse der MES-Snapshots vom 09.11.2026 (Team C)
 
 Quelle: Ordner `MES_database_snapschots` (6 MariaDB-Dumps, 15:16 bis 15:57 Uhr, plus Readme).
