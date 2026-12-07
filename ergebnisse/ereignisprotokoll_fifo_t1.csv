@@ -1,0 +1,13 @@
+﻿zeit;ereignis;id;ressource;zustand
+0;lieferbereit;L1;;ziel=RASS1 saetze=P1.1,P1.2,P1.3
+0;zuordnung;L1;R24;
+0;ankunft_abholort;L1;R24;pos=PICKSORT
+0;beladen;L1;R24;
+15;ankunft_ziel;L1;R24;pos=RASS1
+15;material_an_station;L1;R24;station=RASS1
+15;fahrzeug_frei;R24;R24;pos=RASS1
+20;werkstueck_ankunft;P1.1;RASS1;
+20;montage_start;P1.1;RASS1;box=L1
+20;komponente_verbraucht;P1.1;RASS1;box=L1 pno=800
+20;komponente_verbraucht;P1.1;RASS1;box=L1 pno=814
+156;montage_ende;P1.1;RASS1;
