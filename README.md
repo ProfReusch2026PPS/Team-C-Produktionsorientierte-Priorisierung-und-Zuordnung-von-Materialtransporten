@@ -93,9 +93,9 @@ Ziel des ersten Besuchs ist ein fachlich belastbares Prozessbild. Noch nicht bek
 - [x] MES-Snapshots sichten und wesentliche Datenlücken erfassen. Dazu gehören fehlende belastbare Fahrzeiten und die fehlende historische Fahrzeugzuordnung.
 - [x] Die fachliche Modellgrenze im Entwurf dokumentieren.
 - [ ] Fahrzeiten durch Messwerte oder dokumentierte Szenarioannahmen festlegen.
-- [ ] Datenqualität mit ausführbaren Regeln und mindestens einer manuellen Stichprobe untersuchen.
-- [ ] Befunde mit Anzahl, Anteil, Beispiel, Behandlung und Modellfolge erfassen; Rohdaten unverändert lassen.
-- [ ] Parameterherkunft trennen: MES-Wert, Ableitung, Beobachtung oder Szenarioannahme.
+- [x] Datenqualität mit ausführbaren Regeln und mindestens einer manuellen Stichprobe untersuchen.
+- [x] Befunde mit Anzahl, Anteil, Beispiel, Behandlung und Modellfolge erfassen; Rohdaten unverändert lassen.
+- [x] Parameterherkunft trennen: MES-Wert, Ableitung, Beobachtung oder Szenarioannahme.
 - [ ] Modellgrenze, Kapazitäten, Ereignisse und Zustandsübergänge dokumentieren und den Umfang abstimmen.
 
 **Ergebnis bis Ende Projektwoche 2:** Erste Datenqualitätsanalyse, abgestimmte Modellabgrenzung, Parameterübersicht und Arbeitsplan. Fehlende historische Fahrdaten werden als Datenlücke ausgewiesen.
