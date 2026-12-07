@@ -17,6 +17,11 @@ Die Meilensteine folgen der fachlichen Reihenfolge. Die Checklisten zeigen, welc
   - [x] T4 Fahrzeugbindung mit FIFO am 07.12.2026 geprüft. L1 und L2 waren bei 0 s bereit. R24 übernahm L2 bei 123 s unmittelbar nach der Freigabe aus L1. Bei 369 s waren beide Lieferungen abgeschlossen. Die Prüfung ergab 0 Verstöße. [T4-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t4.csv)
   - [ ] Produktionsorientierte Regel integrieren und Modelltests T3 bis T7 abschließen.
 - [ ] **M5 · Versuchsläufe abschließen und Präsentation vorbereiten.** Basisfall, beide Stressfälle und Sensitivitätsanalyse sind ausgeführt, geprüft und ausgewertet. Eingaben, Parameter und Protokolle stehen Viola zur Prüfung und Orkun zur Auswertung zur Verfügung. Ein kurzer Ablauf für die Präsentation zeigt die Wirkung einer Zuordnung auf die Montage.
+  - [x] Am 07.12.2026 mit Viola vereinbart. Moritz erstellt die Eingabedateien für den Basisfall und beide Stressfälle.
+  - [ ] Basisfall mit gleichmäßigem Produktionsbedarf erstellen.
+  - [ ] Stressfall 1 mit gleichzeitigem, unterschiedlich dringendem Materialbedarf mehrerer Stationen erstellen.
+  - [ ] Stressfall 2 mit zeitweisem Fahrzeugentzug erstellen. Anforderungszeitpunkt und Dauer festhalten. Der Entzug beginnt erst nach Freigabe des Robotinos.
+  - [ ] Eingaben und Szenarioannahmen im Repo dokumentieren und für Violas Prüfung und Orkuns Auswertung bereitstellen.
 - [ ] **M6 · Abschlusspräsentation am 16.12.2026.** Das Team stellt das Simulationsmodell, die Vergleichsergebnisse und die daraus abgeleitete Empfehlung vor.
 - [ ] **M7 · Abgabe fertigstellen.** Ein Teammitglied kann die dokumentierten Versuchsläufe aus einem frischen Stand des Repos reproduzieren. Abhängigkeiten, Beispielaufrufe, Eingabedaten, Parameter und erwartete Ausgaben sind nachvollziehbar dokumentiert.
 
