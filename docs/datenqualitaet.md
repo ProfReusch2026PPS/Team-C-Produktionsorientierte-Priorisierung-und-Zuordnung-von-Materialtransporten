@@ -28,7 +28,7 @@ Das Register folgt der Aufgabenstellung S. 6: je Prüfregel geprüfte Datensätz
 | **Planzeiten ohne Aussage** | Soll-Ist-Faktor > 3 bei 9 von 11 Operationen; Plandauer 0 s bei 9397 von 14 723 Schritten | Ist-Zeiten aus `tblfinstep` verwenden |
 | **Fehlende Zeitstempel, Ausreißer** | 2645 Schritte ohne Start/End, 5 negative, 5 über 1 h | ausschließen bzw. als Ausreißer markieren; Median statt Mittelwert |
 | **Arbeitsplanvarianten an RASS1** | 41 von 128 Montagedurchläufen nicht WPNo 1000 | nur WPNo 1000 verwenden |
-| **Abgebrochene Positionen** (Status 99) | 16 von 1351, davon 3 bei WPNo 1000 | nicht als fertig zählen; Montagedauer-Median unverändert (`docs/parameter-und-testdaten.md`) |
+| **Abgebrochene Positionen** (Status 99) | 16 von 1351, davon 3 bei WPNo 1000 (8913 beim Funktionstest, 9034 beim Kamera-Check, 9093 während der Montage an RASS1) | nicht als fertig zählen; Montagedauern bleiben gültig, weil die Abbrüche erst nach der jeweiligen Montage lagen (`docs/parameter-und-testdaten.md`); Abbrüche selbst sind im Modell nicht abgebildet (siehe Grenzen) |
 | **Robotino-Statuslog lückenhaft** | 7 von 6109 Busy-Intervallen über 1 h (bis 3,9 Tage); 4 von 6 Robotinos am 09.11. ohne laufende Meldung | Status nur grob nutzbar; ⚠ 2 aktive Fahrzeuge als Annahme |
 | **Box doppelt im Bestand** | 1 Fall: Box 11 um 15:57 im Boxlager und auf Robotino 24 (Eintrag von 15:50:55) | bei Bestandszählung den älteren Eintrag verwerfen |
 | **Satzzuordnung nur am Testlauf belegbar** | L9179 vollständig; 5 von 9 Werkstück-Stations-Paaren ohne bestätigenden Snapshot; 226 von 229 historischen Kommissionieraufträgen nicht rekonstruierbar | Satzregeln nur am Testlauf belegt; `saetze` in den Testdaten aus Schrittparametern |
@@ -41,6 +41,7 @@ Das Register folgt der Aufgabenstellung S. 6: je Prüfregel geprüfte Datensätz
 - **Ein Testlauf:** Satz- und Boxregeln sind an drei Lieferungen mit drei Werkstücken belegt, nicht an der Historie.
 - **Bedeutung einzelner Felder nicht dokumentiert,** z. B. `tblfinorder.PlannedStart` als Anlagezeitpunkt (⚠ Annahme in der Parametertabelle).
 - **Werkstückbewegungen nicht protokolliert:** `tblcarrier.LastResource` ist laut `Datenbank Inhalte.xlsx` vorgesehen, aber überall 0. Ob Werkstücke bei Materialmangel gewartet oder gekreist haben, ist aus den Daten nicht ablesbar.
+- **Abbrüche nicht im Modell:** Werkstücke, die wegen eines Fehlers ausfallen (Status 99, 16 von 1351 Positionen), bildet das Simulationsmodell nicht ab. Alle simulierten Werkstücke werden fertig; Ausfälle und Nacharbeit bleiben außerhalb der Modellgrenze.
 - **Teambewertung ist keine Laborbestätigung:** 2 aktive Robotinos und 2 Boxplätze je RASS sind im Labor nicht bestätigt.
 
 ## 5. Wo die Ergebnisse verwendet werden

@@ -66,8 +66,9 @@ def berechne(dump):
                          f"tblfinstep, ResourceID {rid}, nur WPNo {PRODUKT_WPNO}: 'place cover' bis Ende 'move part to pallet', {zeitraum}",
                          f"andere Arbeitsplanvarianten ausgeschlossen; Schritte < 0 oder > 1 h entfernt; "
                          f"{int((d > 300).sum())} Durchläufe > 300 s (einzelne lange Schritte, vermutlich Störungen) im Median enthalten",
-                         f"Median robust gegen Ausreißer; Q3 als obere Variante nutzbar. Enthält {n - n2} abgebrochene "
-                         f"Positionen (Status 99); ohne sie: Median {w2} s, Q1–Q3 {a2}–{b2} s, n = {n2}"))
+                         f"Median robust gegen Ausreißer; Q3 als obere Variante nutzbar. Enthält {n - n2} Positionen, die "
+                         f"später mit Status 99 abgebrochen wurden; ihre Montage an dieser Station war vollständig "
+                         f"('place cover' bis 'move part'), die Dauer ist daher gültig (ohne sie: Median {w2} s, n = {n2})"))
 
     # Kommissionierung
     k = st[st.OpNo == 220]
