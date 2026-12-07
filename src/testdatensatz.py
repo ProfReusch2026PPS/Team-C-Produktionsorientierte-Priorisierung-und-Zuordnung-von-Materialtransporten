@@ -56,6 +56,17 @@ def erstelle(dump):
     ocols = schema["tblfinorder"]
     auftraege = {z[ocols.index("ONo")]: dict(zip(ocols, z)) for z in daten["tblfinorder"]}
 
+    # Sätze je Lieferung: Werkstücke, die an der Zielstation Teile aus Boxpositionen verbraucht haben
+    # (tblfinstepparameter, Parameter 2 = Boxposition; Abgleich: ergebnisse/verknuepfung_lieferungen_2026-11-09.csv)
+    pcols = schema["tblfinstepparameter"]
+    verbrauch = {(z[pcols.index("ONo")], z[pcols.index("OPos")], z[pcols.index("StepNo")])
+                 for z in daten["tblfinstepparameter"]
+                 if z[pcols.index("ONo")] in PRODUKTION and z[pcols.index("ParameterNo")] == 2}
+    station_von = {(s["ONo"], s["OPos"], s["StepNo"]): s["ResourceID"] for s in schritte}
+    saetze = {st: sorted(f"{o}.{p}" for (o, p, n) in verbrauch if station_von.get((o, p, n)) == rid)
+              for st, rid in STATION_ID.items()}
+    saetze = {st: sorted(set(v)) for st, v in saetze.items()}
+
     t0 = min(_ts(s["Start"]) for s in schritte)
     sek = lambda s: int((_ts(s) - t0).total_seconds())
 
@@ -67,9 +78,10 @@ def erstelle(dump):
         bereit = max(sek(s["End"]) for s in prep)
         gebucht = min(sek(s["Start"]) for s in store)
         lieferungen.append({
-            "id": f"L{ono}", "auftrag": ono, "bereit": bereit, "abholort": "PICKSORT", "ziel": station,
-            "positionen": len(prep), "auftrag_angelegt": sek(auftraege[ono]["PlannedStart"]),
-            "quelle": "tblfinstep OpNo 220 (letztes Ende) / tblfinorder PlannedStart"})
+            "id": f"L{ono}", "kommissionierauftrag": ono, "bereit": bereit, "abholort": "PICKSORT", "ziel": station,
+            "positionen": len(prep), "saetze": ",".join(saetze[station]),
+            "kommissionierauftrag_angelegt": sek(auftraege[ono]["PlannedStart"]),
+            "quelle": "tblfinstep OpNo 220 (letztes Ende) / tblfinorder PlannedStart / saetze: tblfinstepparameter"})
         referenz.append({"objekt": f"L{ono}", "ereignis": "material_an_station", "zeit": gebucht,
                          "uhrzeit": _ts(min(s["Start"] for s in store)).strftime("%H:%M:%S"),
                          "quelle": "tblfinstep OpNo 215 (erste Buchung)"})
@@ -138,13 +150,17 @@ def erstelle_konkurrenz(quelle=ZIEL, ziel=KONKURRENZ):
     q_szen = "SZENARIOANNAHME"
 
     lieferungen = [
-        {"id": "L1", "auftrag": "P1", "bereit": 0, "abholort": "PICKSORT", "ziel": "RASS1", "positionen": 6,
+        {"id": "L1", "produktionsauftrag": "P1", "bereit": 0, "abholort": "PICKSORT", "ziel": "RASS1", "positionen": 6,
+         "saetze": "P1.1,P1.2,P1.3",
          "zweck": "Materialsatz P1 für RASS1", "quelle": q_szen},
-        {"id": "L2", "auftrag": "P2", "bereit": 10, "abholort": "PICKSORT", "ziel": "RASS1", "positionen": 6,
+        {"id": "L2", "produktionsauftrag": "P2", "bereit": 10, "abholort": "PICKSORT", "ziel": "RASS1", "positionen": 6,
+         "saetze": "P2.1,P2.2,P2.3",
          "zweck": "Materialsatz P2 für RASS1 (wird erst spät gebraucht = Vorrat)", "quelle": q_szen},
-        {"id": "L3", "auftrag": "P1", "bereit": 25, "abholort": "PICKSORT", "ziel": "RASS2", "positionen": 6,
+        {"id": "L3", "produktionsauftrag": "P1", "bereit": 25, "abholort": "PICKSORT", "ziel": "RASS2", "positionen": 6,
+         "saetze": "P1.1,P1.2,P1.3",
          "zweck": "Materialsatz P1 für RASS2 (wird bald gebraucht)", "quelle": q_szen},
-        {"id": "L4", "auftrag": "P2", "bereit": 40, "abholort": "PICKSORT", "ziel": "RASS2", "positionen": 6,
+        {"id": "L4", "produktionsauftrag": "P2", "bereit": 40, "abholort": "PICKSORT", "ziel": "RASS2", "positionen": 6,
+         "saetze": "P2.1,P2.2,P2.3",
          "zweck": "Materialsatz P2 für RASS2", "quelle": q_szen},
     ]
     # Je Produktionsauftrag 3 Werkstücke; Ankunft an RASS2 im Abstand der RASS1-Montagedauer

@@ -54,19 +54,25 @@ def berechne(dump):
         p=("OpNo", lambda x: (x == 320).any()), v=("OpNo", lambda x: (x == 321).any())).reset_index()
     g = g[g.p & g.v]
     g["dauer"] = (g.e - g.s).dt.total_seconds()
+    fop = tabelle(schema, daten, "tblfinorderpos")
+    abbruch = set(zip(fop[fop.State == 99].ONo, fop[fop.State == 99].OPos))   # State 99 = Error (tblstates)
+    g["abbruch"] = [k in abbruch for k in zip(g.ONo, g.OPos)]
     for rid, name in RASS.items():
         d = g[g.ResourceID == rid].dauer
+        d_ok = g[(g.ResourceID == rid) & ~g.abbruch].dauer
         w, a, b, n = q(d)
+        w2, a2, b2, n2 = q(d_ok)
         out.append(zeile(f"montagedauer_{name}", w, "s", a, b, n, "Ableitung",
                          f"tblfinstep, ResourceID {rid}, nur WPNo {PRODUKT_WPNO}: 'place cover' bis Ende 'move part to pallet', {zeitraum}",
                          f"andere Arbeitsplanvarianten ausgeschlossen; Schritte < 0 oder > 1 h entfernt; "
                          f"{int((d > 300).sum())} Durchläufe > 300 s (einzelne lange Schritte, vermutlich Störungen) im Median enthalten",
-                         "Median robust gegen Ausreißer; Q3 als obere Variante nutzbar"))
+                         f"Median robust gegen Ausreißer; Q3 als obere Variante nutzbar. Enthält {n - n2} abgebrochene "
+                         f"Positionen (Status 99); ohne sie: Median {w2} s, Q1–Q3 {a2}–{b2} s, n = {n2}"))
 
     # Kommissionierung
     k = st[st.OpNo == 220]
     w, a, b, n = q(k.dauer)
-    out.append(zeile("kommissionierzeit_je_position", w, "s", a, b, n, "MES-Wert",
+    out.append(zeile("kommissionierzeit_je_position", w, "s", a, b, n, "Ableitung",
                      f"tblfinstep OpNo 220 'prepare a box for comming orders', Ist-Dauer, {zeitraum}",
                      "Schritte > 1 h entfernt",
                      "reine Bearbeitungszeit; zwischen den Positionen liegen Wartezeiten (z. B. auf Quellboxen). Für die Lieferbereitschaft daher anlage_bis_box_bereit verwenden, nicht Positionen × Wert"))
@@ -76,7 +82,8 @@ def berechne(dump):
     w, a, b, n = q(ka.d)
     out.append(zeile("anlage_bis_box_bereit", w, "s", a, b, n, "Ableitung",
                      "tblfinorder PlannedStart bis letztes Ende OpNo 220 je Kommissionierauftrag",
-                     "keine", "Lieferbereitschaft; hängt an der Auftragsfreigabe (Thema Team A)"))
+                     "keine", "ANNAHME: tblfinorder.PlannedStart als Anlagezeitpunkt des Kommissionierauftrags gelesen "
+                     "(Bedeutung nicht dokumentiert). Lieferbereitschaft; hängt an der Auftragsfreigabe (Thema Team A)"))
 
     # Lieferzeit / Fahrzeit
     p = pd.read_csv(PROXY)
@@ -88,7 +95,9 @@ def berechne(dump):
                          "enthält Warten auf Fahrzeug und Übergabe -> Obergrenze der Fahrt; symmetrisch auch als Leerfahrt"))
     w, a, b, n = q(p.liefer_s)
     out.append(zeile("fahrzeit_sensitivitaet", w, "s", a, b, n, "Szenarioannahme",
-                     "wie oben, alle Stationen", "keine", "für die Sensitivitätsanalyse: Q1 und Q3 als untere/obere Variante"))
+                     "wie oben, alle Stationen", "keine",
+                     "für die Sensitivitätsanalyse: Q1/Median und Q3/Median als Faktoren auf die Mediane je Station "
+                     "(docs/sensitivitaetsszenarien.md); Q1 ist keine Untergrenze der reinen Fahrt"))
     out.append(zeile("beladen_entladen", 0, "s", "", "", "", "Szenarioannahme",
                      "'store box to target' hat im Median 0 s (nur Buchung)", "", "in der Fahrzeit enthalten"))
 
@@ -97,15 +106,22 @@ def berechne(dump):
     rob = res[res.Description.str.contains("Robotino", na=False)]
     out.append(zeile("robotinos_registriert", len(rob), "Stück", "", "", "", "MES-Wert",
                      f"tblresource, IDs {', '.join(map(str, rob.ResourceID))}", "", "Stammdaten, nicht alle im Einsatz"))
-    out.append(zeile("robotinos_aktiv", 2, "Stück", "", "", "", "Beobachtung",
-                     "tblmachinereport 09.11.2026: nur 24 und 25 mit laufenden Meldungen", "",
-                     "vom Team am 25.11.2026 als plausibel bewertet (2 von 6 gefahren); README verlangt mind. 2 Fahrzeuge"))
+    out.append(zeile("robotinos_aktiv", 2, "Stück", "", "", "", "Ableitung",
+                     "tblmachinereport 09.11.2026: nur 24 und 25 mit laufenden Statusmeldungen", "",
+                     "ANNAHME: 2 aktive Fahrzeuge. Vom Team am 25.11.2026 als plausibel bewertet, nicht im Labor bestätigt; "
+                     "README verlangt mind. 2 Fahrzeuge"))
     buf = tabelle(schema, daten, "tblbuffer")
     for rid, name in RASS.items():
         b = buf[(buf.ResourceId == rid) & (buf.Description == "Box")].iloc[0]
-        out.append(zeile(f"boxplaetze_{name}", int(b.Rows) * int(b.Columns), "Plätze", "", "", "", "MES-Wert",
+        out.append(zeile(f"boxplaetze_{name}", int(b.Rows) * int(b.Columns), "Plätze", "", "", "", "Ableitung",
                          f"tblbuffer ResourceId {rid} 'Box': Rows {b.Rows} × Columns {b.Columns}", "",
-                         "Übergabekapazität laut Stammdaten; vom Team am 25.11.2026 als korrekt bewertet"))
+                         "ANNAHME: Stammdaten entsprechen der Anlage. Vom Team am 25.11.2026 als korrekt bewertet, "
+                         "nicht im Labor bestätigt"))
+    out.append(zeile("lade_und_parkregeln", "ausgeblendet", "", "", "", "", "Szenarioannahme",
+                     "Aufgabenstellung S. 5: Lade- und Parkregeln „bleiben festgelegt oder werden ausdrücklich ausgeblendet“", "",
+                     "ANNAHME: im Modell ausgeblendet. Begründung: im MES keine Lade- oder Parkdaten (tblmachinereport nur "
+                     "Betriebsart, Busy, Fehler; tblagvdocked ohne Zuordnung, ResourceId überall 0); ein freies Fahrzeug ist "
+                     "sofort verfügbar, außer beim Entzug (Stressfall 2). Folge: Fahrzeugverfügbarkeit eher überschätzt"))
 
     with open(ZIEL, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(out[0]), delimiter=";")

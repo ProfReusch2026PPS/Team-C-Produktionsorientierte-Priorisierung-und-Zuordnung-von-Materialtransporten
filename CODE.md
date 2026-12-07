@@ -18,6 +18,7 @@ team-c-iot-factory/
 │   ├── export_mes4.py    Export aller MES4-Tabellen nach data/raw/<Datum>/
 │   ├── dump_zu_sqlite.py MES-Dumps (.sql) ohne DB-Server nach SQLite/CSV umwandeln
 │   ├── datenqualitaet.py automatische Grundprüfungen -> Befundregister
+│   ├── datenqualitaet_snapshots.py  fachliche Prüfungen der Snapshots -> Befundregister, Proxy, A10
 │   ├── parameter.py      Parametertabelle mit Herkunft aus dem letzten Snapshot
 │   ├── testdatensatz.py  Testdatensätze erzeugen und laden (lade_testdatensatz)
 │   ├── planer.py         Zuordnungsregeln (Regel 1, Regel 2, eigene Regel)
@@ -81,3 +82,30 @@ fahrzeuge, fahrzeit, lieferungen, bedarf = lade_testdatensatz(KONKURRENZ)
 
 Die MES-Datenbankabzüge (`.sql`) und daraus erzeugte SQLite-Dateien werden nicht hochgeladen,
 weil sie Passwörter enthalten (Tabelle `tblusercontrol`). Jede Person legt sie lokal unter `data/raw/` ab.
+
+## Reihenfolge für Arbeitspaket A (Daten und Prüfung)
+
+Die Snapshots vom 09.11.2026 liegen nur lokal (enthalten Passwörter), z. B. unter
+`data/raw/snapshots_2026-11-09/`. Alles Folgende aus dem Projektordner:
+
+```
+# 1. optional: Snapshots einmal nach SQLite umwandeln (schneller; mit --csv auch als CSV)
+python -m src.dump_zu_sqlite data/raw/snapshots_2026-11-09 --csv
+# 2. Datenqualität: Befundregister, Lieferzeit-Proxy, Übergangszeiten (A10), Verknüpfung
+python -m src.datenqualitaet_snapshots data/raw/snapshots_2026-11-09 --schreiben
+# 3. Parametertabelle (liest den Proxy aus Schritt 2)
+python -m src.parameter data/raw/snapshots_2026-11-09/<Snapshot 15:57>.sql
+# 4. Testdatensätze (Konkurrenzfall liest die Parametertabelle aus Schritt 3)
+python -m src.testdatensatz data/raw/snapshots_2026-11-09/<Snapshot 15:57>.sql
+# 5. Sensitivitätsszenarien anzeigen (Datei liegt fest im Repo)
+python -m src.sensitivitaet
+# 6. Prüfung: Selbsttest und Ereignisprotokolle
+python -m src.pruefung --selbsttest
+python -m src.pruefung --protokoll ergebnisse/ereignisprotokoll_fifo_konkurrenz.csv
+```
+
+`python -m src.datenqualitaet` macht nur generische Prüfungen (fehlende Werte, Duplikate)
+für einen CSV-Export. Für die Snapshots braucht es `--export data/processed/snapshots/<Name>`
+(CSV-Ordner aus Schritt 1); ohne `--export` sucht es den neuesten Ordner unter `data/raw/`.
+Die fachlichen Prüfungen für die Snapshots stehen in `src/datenqualitaet_snapshots.py`.
+Erläuterung der Befunde: `docs/datenqualitaet.md`.

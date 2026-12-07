@@ -18,7 +18,9 @@ aus dem letzten MES-Snapshot. Rohdaten bleiben unverändert. Enthält keine Pass
 ## Spalten (Auswahl)
 
 - `bereit`: Ende des letzten „prepare a box“-Schritts = Box abholbereit
-- `auftrag_angelegt`: PlannedStart des Kommissionierauftrags (≈ Anlage; 9177 liegt vor t0 → negativ)
+- `kommissionierauftrag`: Nummer des Kommissionierauftrags, zu dem die Box gehört (nicht der Produktionsauftrag)
+- `saetze`: Werkstücke (Produktionsauftrag.Position), für die die Box je einen Satz enthält. Belegt über `tblfinstepparameter` (Parameter 2 = Boxposition), siehe `ergebnisse/verknuepfung_lieferungen_2026-11-09.csv`. Eine Box enthält hier Sätze aus zwei Produktionsaufträgen (9176 und 9178).
+- `kommissionierauftrag_angelegt`: PlannedStart des Kommissionierauftrags. **ANNAHME:** als Anlagezeitpunkt gelesen; 9177 liegt vor t0 → negativ
 - `bedarf_ab`: Ende des Arbeitsschritts vor der RASS (RASS1: Auslagern StepNo 10, RASS2: Messen StepNo 80, RASS3: Kamera-Check StepNo 140)
 - `warten_bis_start`: Montagestart − `bedarf_ab`. **Enthält auch Bandfahrt und Warten hinter anderen Werkstücken**, ist also nicht nur Materialwartezeit.
 

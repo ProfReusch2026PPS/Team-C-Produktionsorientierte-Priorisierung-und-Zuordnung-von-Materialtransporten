@@ -11,7 +11,7 @@ Erzeugt mit `python -m src.testdatensatz` aus dem Testlauf vom 09.11. (`../testl
 | Robotinos 24 und 25 | MES (am 09.11. aktiv); Start an PICKSORT = Annahme |
 | Fahrzeiten PICKSORT ↔ RASS1 123 s, ↔ RASS2 132 s | Annahme aus Lieferzeit-Proxy (wie im Testlauf-Datensatz) |
 | Bereitstellungszeiten der 4 Lieferungen, Ankunftszeiten der Werkstücke | **Szenarioannahme** |
-| 2 Produktionsaufträge P1, P2 mit je 3 Werkstücken; je Station eine Box pro Auftrag | **Szenarioannahme**, angelehnt an den Testlauf (dort eine Box je Station für 3 Werkstücke) |
+| 2 Produktionsaufträge P1, P2 mit je 3 Werkstücken; je Station eine Box mit 3 Sätzen (Spalte `saetze`), Spalte `produktionsauftrag` | **Szenarioannahme**, angelehnt an den Testlauf (dort eine Box je Station mit 3 Sätzen, allerdings aus zwei Produktionsaufträgen) |
 
 ## Idee des Falls
 
