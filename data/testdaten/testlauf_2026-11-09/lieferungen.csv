@@ -1,4 +1,4 @@
-﻿id;auftrag;bereit;abholort;ziel;positionen;auftrag_angelegt;quelle
-L9177;9177;406;PICKSORT;RASS1;6;-153;tblfinstep OpNo 220 (letztes Ende) / tblfinorder PlannedStart
-L9179;9179;1505;PICKSORT;RASS2;6;609;tblfinstep OpNo 220 (letztes Ende) / tblfinorder PlannedStart
-L9180;9180;2115;PICKSORT;RASS3;3;1637;tblfinstep OpNo 220 (letztes Ende) / tblfinorder PlannedStart
+﻿id;kommissionierauftrag;bereit;abholort;ziel;positionen;saetze;kommissionierauftrag_angelegt;quelle
+L9177;9177;406;PICKSORT;RASS1;6;9176.1,9178.1,9178.2;-153;tblfinstep OpNo 220 (letztes Ende) / tblfinorder PlannedStart / saetze: tblfinstepparameter
+L9179;9179;1505;PICKSORT;RASS2;6;9176.1,9178.1,9178.2;609;tblfinstep OpNo 220 (letztes Ende) / tblfinorder PlannedStart / saetze: tblfinstepparameter
+L9180;9180;2115;PICKSORT;RASS3;3;9176.1,9178.1,9178.2;1637;tblfinstep OpNo 220 (letztes Ende) / tblfinorder PlannedStart / saetze: tblfinstepparameter
