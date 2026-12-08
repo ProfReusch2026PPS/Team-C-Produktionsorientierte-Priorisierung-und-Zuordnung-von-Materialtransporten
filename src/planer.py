@@ -77,7 +77,7 @@ def regel_produktion(freie, offene, fahrzeit, jetzt, zustand=None):
     produktionsbedarf:
         Liste bekannter Bedarfe mit mindestens
         werkstueck, station, bedarf_ab.
-        Optional: material_fehlend und vorgaenger_fertig (Default jeweils True).
+        Optional: material_fehlend, vorgaenger_fertig und station_frei (Default True).
     zulaessige_paarungen:
         Optionales Iterable aus (fahrzeug_id, lieferung_id). Fehlt es, gelten
         alle Kombinationen als zulässig.
@@ -148,9 +148,13 @@ def regel_produktion(freie, offene, fahrzeit, jetzt, zustand=None):
                 if not erlaubt(fz, lf):
                     continue
                 leer = leerfahrt(pos, lf, fahrzeit)
+                ankunft = jetzt + leer + fahrzeit(lf["abholort"], lf["ziel"])
+                verspaetung = max(0, ankunft - bedarf_ab) if b is not None else float("inf")
                 schluessel = (
                     0 if lf in gealtert else 1,
+                    0 if b is not None else 1,
                     bedarf_ab,
+                    verspaetung,
                     leer,
                     lf["id"],
                     fz,
