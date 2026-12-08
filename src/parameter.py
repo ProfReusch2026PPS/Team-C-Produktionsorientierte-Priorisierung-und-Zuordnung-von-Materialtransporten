@@ -117,7 +117,9 @@ def berechne(dump):
         out.append(zeile(f"boxplaetze_{name}", int(b.Rows) * int(b.Columns), "Plätze", "", "", "", "Ableitung",
                          f"tblbuffer ResourceId {rid} 'Box': Rows {b.Rows} × Columns {b.Columns}", "",
                          "ANNAHME: Stammdaten entsprechen der Anlage. Vom Team am 25.11.2026 als korrekt bewertet, "
-                         "nicht im Labor bestätigt"))
+                         "nicht im Labor bestätigt. Beobachtung Snapshots 09.11.2026 (je ein Fall): Platz 2 trägt die "
+                         "volle Box, Platz 1 ist während der Nutzung gebucht und danach mit der leeren Box belegt; deutet "
+                         "auf nur eine volle Box je Station hin (docs/pruefprogramm.md, Abschnitt 5). Frage an das Labor"))
     out.append(zeile("umlaufzeit_RASS1_bis_RASS3", 150, "s", "", "", "", "Ableitung",
                      "tbltopology: geschlossene Schleife 2 -> 3 -> … -> 13 -> 2 mit 10 Abschnitten (W2a) bzw. 13 (W2b) × "
                      "Median Übergangszeit 15 s (ergebnisse/uebergangszeiten_stationen.csv)", "",
