@@ -42,6 +42,17 @@ def fahrzeit(a, b):
     return DEMO_FAHRZEITEN.get((a, b), DEMO_FAHRZEITEN.get((b, a)))
 
 
+class Werkstueckbesuch(simpy.Event):
+    """Prueft den Bedarf nach allen normalen Transportereignissen derselben Sekunde."""
+
+    def __init__(self, env):
+        super().__init__(env)
+        # Wie bei SimPys Timeout ist das Ereignis beim Einplanen erfolgreich.
+        self._ok = True
+        self._value = None
+        env.schedule(self, priority=simpy.events.NORMAL + 1)
+
+
 class Modell:
     def __init__(self, env, regel, fahrzeuge, lieferungen, *,
                  fahrzeit_fn=fahrzeit, beladezeit=BELADEN, entladezeit=ENTLADEN):
@@ -116,6 +127,7 @@ class Modell:
         yield self.env.timeout(ankunftszeit - self.env.now)
 
         while True:
+            yield Werkstueckbesuch(self.env)
             self.protokoll("werkstueck_ankunft", werkstueck, station)
             box_id = self.verbrauche_materialsatz(werkstueck, station)
 
@@ -184,7 +196,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
         )
     elif szenario == "demo":
         m = Modell(env, regel, DEMO_FAHRZEUGE, DEMO_LIEFERUNGEN)
-    elif szenario in ("t1", "t2"):
+    elif szenario in ("t1", "t2", "t3"):
         from .testdatensatz import KONKURRENZ, lade_testdatensatz
 
         _, _, lieferungen, bedarf = lade_testdatensatz(KONKURRENZ)
@@ -194,7 +206,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
             if zeile["werkstueck"] == "P1.1" and zeile["station"] == "RASS1"
         )
 
-        lastfahrzeit = 15 if szenario == "t1" else 25
+        lastfahrzeit = {"t1": 15, "t2": 25, "t3": 20}[szenario]
         m = Modell(
             env, regel, {"R24": box["abholort"]}, [box],
             fahrzeit_fn=lambda start, ziel: 0 if start == ziel else lastfahrzeit,
@@ -213,7 +225,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t4"], default="demo")
+    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t3", "t4"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)
