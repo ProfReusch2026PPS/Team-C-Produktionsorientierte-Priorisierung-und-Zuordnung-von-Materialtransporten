@@ -16,6 +16,10 @@ Viola hat die Datenqualitätsanalyse der MES-Snapshots vom 09.11.2026 als Skript
 
 Außerdem liegen vor: Boxinhalt, Verbrauch und Testannahmen zur Wiederkehr ([`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md)), Fahrzeitszenarien für die Sensitivitätsanalyse ([`docs/sensitivitaetsszenarien.md`](docs/sensitivitaetsszenarien.md)) und das Prüfprogramm P1–P12 ([`docs/pruefprogramm.md`](docs/pruefprogramm.md)). Rohdaten sind nicht im Repository, da die MES-Abzüge Passwörter enthalten. Was Moritz und Orkun dafür noch erledigen müssen, steht unter [Offene Fragen zu Schnittstellen und Anlagenregeln](#offene-fragen-zu-schnittstellen-und-anlagenregeln-stand-07122026).
 
+### Arbeitspaket B – Stand 08.12.2026
+
+Orkuns FIFO-Übergabeschnittstelle und R1/R2-Prüffall liegen in `src/fifo_orkun.py`. Die produktionsorientierte Regel `regel_produktion` ist in `src/planer.py` umgesetzt; `src/produktion_orkun.py` prüft die Produktionspriorität und das bewusste Zurückhalten eines Fahrzeugs. Erwartete Zustandsdaten, Neuplanungsereignisse, Zielhierarchie, Aging und die Entscheidung zum Rückhaltehorizont sind in [`docs/produktionsregel-orkun.md`](docs/produktionsregel-orkun.md) dokumentiert. Die Regelparameter werden am Konkurrenzfall festgelegt; die abschließende Bewertung erfolgt anschließend auf getrennten Basis- und Stressfällen.
+
 ### Arbeitspaket C – Stand 03.12.2026
 
 Nach der SimPy-Einarbeitung hat Moritz die Transportregeln `fifo` und `gesamt` mit Violas Konkurrenzdatensatz verbunden. In beiden Läufen erreichten L1 und L2 die Station RASS1 bei 123 und 133 s, L3 und L4 die Station RASS2 bei 378 und 388 s. Alle vier Lieferungen wurden abgeschlossen. Die unabhängige Prüfung meldete in beiden CSV-Protokollen keine Verstöße gegen die geprüften Transportregeln.
@@ -102,8 +106,8 @@ Ziel des ersten Besuchs ist ein fachlich belastbares Prozessbild. Noch nicht bek
 
 - [x] Den Aufbau aus Planer, SimPy-Simulation mit Ereignisprotokoll und unabhängiger Prüfung skizzieren.
 - [ ] Gemeinsame Ein- und Ausgaben für Planer, Simulation und unabhängige Prüfung definieren.
-- [ ] Referenz 1 umsetzen: Eingangsreihenfolge mit jeweils kürzester zulässiger Leerfahrtdauer.
-- [ ] Referenz 2 umsetzen: gemeinsame Zuordnung mit möglichst geringer gesamter Leerfahrtdauer.
+- [x] Referenz 1 umsetzen: Eingangsreihenfolge mit jeweils kürzester zulässiger Leerfahrtdauer. FIFO ist in `src/planer.py` umgesetzt; Übergabeschnittstelle und R1/R2-Prüffall: `src/fifo_orkun.py`.
+- [x] Referenz 2 umsetzen: gemeinsame Zuordnung mit möglichst geringer gesamter Leerfahrtdauer (`regel_gesamt` in `src/planer.py`).
 - [ ] SimPy-Modell mit mindestens zwei Fahrzeugen und mindestens zwei um Transporte konkurrierenden Stationen aufbauen; konkrete Stationszahl gemäß Referenzpaket.
 - [ ] Transportkette, Fahrzeugpositionen, Übergabekapazitäten und Ressourcenbindung abbilden.
 - [ ] Montagevoraussetzungen, Komponentenverbrauch sowie Weiterfahrt und Wiederkehr abbilden.
@@ -120,9 +124,9 @@ Die Prüfung wird bereits beim Aufbau der Referenzsimulation mitentwickelt.
 - [ ] Mengenbilanz, Satzvollständigkeit, Vorgängerfolge, Kapazitäten und eindeutige Aufgaben-/Fahrzeugbindung unabhängig prüfen.
 - [ ] Absichtlich fehlerhafte Ergebnisse erzeugen und nachweisen, dass die Prüfung Verstöße erkennt.
 - [x] Einen ersten Entwurf der produktionsorientierten Regel erstellen. Vorrang haben Lieferungen, die voraussichtlich eine anstehende Montage ermöglichen.
-- [ ] Die produktionsorientierte Regel umsetzen und die Produktionswirkung am Beispiel prüfen.
-- [ ] Zielhierarchie, Gleichstände und Umgang mit lange wartenden Lieferungen begründen.
-- [ ] Nur zum Entscheidungszeitpunkt bekannte Informationen verwenden.
+- [x] Die produktionsorientierte Regel umsetzen und die Produktionswirkung am Beispiel prüfen (`regel_produktion`; Prüffälle in `src/produktion_orkun.py`).
+- [x] Zielhierarchie, Gleichstände, Aging und bewusstes Zurückhalten dokumentieren (`docs/produktionsregel-orkun.md`).
+- [x] Nur zum Entscheidungszeitpunkt bekannte Informationen verwenden; erwartete Zustandsfelder und Neuplanungsereignisse sind in `docs/produktionsregel-orkun.md` festgelegt.
 - [ ] Für einen kleinen Fall alle zulässigen Alternativen vollständig enumerieren und das Verfahren daran bewerten.
 - [ ] Einen nachvollziehbaren Fall zeigen, in dem eine verspätete Lieferung den Montageablauf tatsächlich verändert.
 
