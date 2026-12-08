@@ -91,9 +91,9 @@ for s in szenarien("Parameterwahl"):                     # PW-fahrzeit-niedrig /
                fahrzeit_fn=fahrzeit_fn(s), beladezeit=0, entladezeit=0)
 ```
 
-**Was in `src/simulation.py` noch fehlt (Vorschlag an Moritz, die Datei ändere ich nicht):**
-1. Auswahl eines Sensitivitätsszenarios beim Aufruf, z. B. `--fahrzeit PW-fahrzeit-hoch`, und den Szenarionamen im Dateinamen des Ereignisprotokolls.
-2. Werkstückankünfte, Montage und Weiterfahrt mit Umlaufzeit (bisher TODO im Kopf von `src/simulation.py`); erst dann wirkt sich die Fahrzeit auf verpasste Bearbeitungen aus.
+**Was die Simulation dafür braucht (die Datei `src/simulation.py` ändere ich nicht):**
+1. Pflicht ist nur die Sensitivitätsanalyse selbst (Aufgabenstellung S. 7). Die Fahrzeitstufen lassen sich heute schon über `Modell(fahrzeit_fn=fahrzeit_fn("PW-fahrzeit-hoch"))` einsetzen. *Optional:* eine Auswahl beim Aufruf, z. B. `--fahrzeit PW-fahrzeit-hoch`, mit dem Szenarionamen im Dateinamen des Ereignisprotokolls.
+2. Weiterfahrt und Wiederkehr bei Materialmangel (Montage ist im Branch `moritz/simpy-modell-versuchslaeufe` begonnen, T1); erst dann wirkt sich die Fahrzeit auf verpasste Bearbeitungen aus. In „hoch“ kommt auch L1 an RASS1 zu spät, dort wird ebenfalls eine Wiederkehr gebraucht (Umlaufzeit für RASS1 bis RASS3: `ergebnisse/parametertabelle.csv`, `umlaufzeit_RASS1_bis_RASS3`).
 3. Die Eingangsdaten für Basisfall und Stressfälle (für die `AP-`Szenarien, siehe Abschnitt 4).
 
 ## 6. Vorschau: Wirkung im Konkurrenzfall

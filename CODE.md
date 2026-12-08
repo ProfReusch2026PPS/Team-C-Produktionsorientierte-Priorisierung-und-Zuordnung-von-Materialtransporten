@@ -24,7 +24,8 @@ team-c-iot-factory/
 │   ├── sensitivitaet.py  Szenarien der Sensitivitätsanalyse laden (fahrzeit_fn)
 │   ├── planer.py         Zuordnungsregeln (Regel 1, Regel 2, eigene Regel)
 │   ├── simulation.py     SimPy-Simulation mit Ereignisprotokoll
-│   └── pruefung.py       unabhängige Prüfung des Ereignisprotokolls
+│   ├── pruefung.py       unabhängige Prüfung des Ereignisprotokolls
+│   └── pruefung_alle.py  alle Ereignisprotokolle prüfen -> ergebnisse/pruefbericht_alle.csv/.md
 ├── .env.example      Vorlage für Zugangsdaten
 └── requirements.txt
 ```
@@ -60,6 +61,7 @@ python -m src.sensitivitaet               # Übersicht der Sensitivitätsszenari
 python -m src.simulation --regel fifo    # Demo-Simulation (fifo | gesamt | produktion)
 python -m src.pruefung                   # prüft das FIFO-Protokoll des Konkurrenzfalls (Regeln: docs/pruefprogramm.md)
 python -m src.pruefung --selbsttest      # zeigt, dass die Prüfung Fehler erkennt
+python -m src.pruefung_alle              # prüft alle ergebnisse/ereignisprotokoll_*.csv -> ergebnisse/pruefbericht_alle.csv/.md
 ```
 
 ## Stand
@@ -104,7 +106,13 @@ python -m src.sensitivitaet
 # 6. Prüfung: Selbsttest und Ereignisprotokolle
 python -m src.pruefung --selbsttest
 python -m src.pruefung --protokoll ergebnisse/ereignisprotokoll_fifo_konkurrenz.csv
+# 7. Endprüfung aller Ereignisprotokolle in einem Durchgang (Sonderparameter: data/pruefung_sonderparameter.csv)
+python -m src.pruefung_alle
 ```
+
+`python -m src.pruefung_alle` schreibt `ergebnisse/pruefbericht_alle.csv` und `ergebnisse/pruefbericht_alle.md`
+und endet mit Rückgabewert 1, sobald ein Protokoll Verstöße hat oder nicht lesbar ist
+(Erläuterung: `docs/pruefprogramm.md`, Abschnitt „Aufruf“).
 
 `python -m src.datenqualitaet` macht nur generische Prüfungen (fehlende Werte, Duplikate)
 für einen CSV-Export. Für die Snapshots braucht es `--export data/processed/snapshots/<Name>`

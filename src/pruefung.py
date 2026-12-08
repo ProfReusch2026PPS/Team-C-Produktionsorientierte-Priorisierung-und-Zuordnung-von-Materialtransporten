@@ -5,8 +5,9 @@ Prüfregeln (Fundstellen und Erläuterung: docs/pruefprogramm.md):
   P2   Kein Fahrzeug ist zwei Lieferungen gleichzeitig zugeordnet (Doppelbindung).
   P3   Material erreicht die Station erst nach der Zuordnung.
   P4   Zuordnung erst, nachdem die Lieferung bereit ist.
-  P5   Übergabeplätze: höchstens KAPAZITAET Boxen gleichzeitig an einer Station. Nur prüfbar,
-       wenn das Protokoll Boxen wieder freigibt (box_entnommen); sonst „bedingt prüfbar“.
+  P5   Übergabeplätze: höchstens KAPAZITAET Boxen gleichzeitig an einer Station. Ein Platz wird frei
+       bei box_entnommen; fehlt dieses Ereignis, sobald alle Sätze der Box verbraucht sind (ANNAHME).
+       Ohne box_entnommen und ohne Satzangabe für alle Boxen nur „bedingt prüfbar“.
   P6   Satzvorhandensein und Boxbelegung: Montage nur, wenn eine Box mit einem Satz für das
        Werkstück an der Station steht und der Satz noch nicht verbraucht ist; Box passt zur Station
        und hat genug Plätze (Anzahl). Teilenummern prüft P7.
@@ -16,7 +17,8 @@ Prüfregeln (Fundstellen und Erläuterung: docs/pruefprogramm.md):
   P9   Stationsbelegung: höchstens eine Montage gleichzeitig je Station.
   P10  Weiterfahrt und Wiederkehr: Montage nur bei Ankunft (kein wartendes Werkstück); verpasste
        Bearbeitung nur bei Ankunft und mit zutreffendem Grund (material, station_belegt, vorgaenger);
-       danach Weiterfahrt; Wiederkehr nach UMLAUFZEIT der Station (falls bekannt).
+       danach Weiterfahrt; Wiederkehr nach UMLAUFZEIT der Station (falls bekannt). Grund „vorgaenger“
+       an einer Station ohne bekannten Vorgänger (RASS1) ist „nicht prüfbar“, kein Fehler.
   P11  Bindende Transporte: Abholung, Beladen, Ankunft und Lieferung mit dem zugeordneten Fahrzeug,
        Lieferung an die Zielstation.
   P12  Fahrzeugentzug nur im freien Zustand, während des Entzugs keine Zuordnung.
@@ -32,7 +34,7 @@ from collections import defaultdict
 from .db import PROJEKT
 
 # ---------- Ereignisnamen (zentrale Stelle) ----------
-# Transport: so in src/simulation.py protokolliert.
+# Transport und Montage: so in src/simulation.py protokolliert (Montage: Branch moritz/simpy-modell-versuchslaeufe, T1).
 LIEFERBEREIT = "lieferbereit"                # id=Lieferung; zustand: ziel=RASSx [saetze=P1.1,P1.2]
 ZUORDNUNG = "zuordnung"                      # id=Lieferung, ressource=Fahrzeug
 ANKUNFT_ABHOLORT = "ankunft_abholort"        # id=Lieferung, ressource=Fahrzeug; zustand: pos=…
@@ -40,14 +42,15 @@ BELADEN = "beladen"                          # id=Lieferung, ressource=Fahrzeug
 ANKUNFT_ZIEL = "ankunft_ziel"                # id=Lieferung, ressource=Fahrzeug; zustand: pos=…
 MATERIAL_AN_STATION = "material_an_station"  # id=Lieferung, ressource=Fahrzeug; zustand: station=RASSx
 FAHRZEUG_FREI = "fahrzeug_frei"              # id=Fahrzeug
-# ANNAHME: Vorschläge für die Montage, mit Moritz noch abzustimmen (docs/pruefprogramm.md, Abschnitt 3).
-BOX_ENTNOMMEN = "box_entnommen"              # id=Lieferung; zustand: station=RASSx
 WERKSTUECK_ANKUNFT = "werkstueck_ankunft"    # id=Werkstück, ressource=Station
-BEARBEITUNG_VERPASST = "bearbeitung_verpasst"  # id=Werkstück, ressource=Station; zustand: grund=material|station_belegt|vorgaenger
-WEITERFAHRT = "weiterfahrt"                  # id=Werkstück, ressource=Station
 MONTAGE_START = "montage_start"              # id=Werkstück, ressource=Station; zustand: box=Lieferung
 KOMPONENTE_VERBRAUCHT = "komponente_verbraucht"  # id=Werkstück, ressource=Station; zustand: box=Lieferung pno=813
 MONTAGE_ENDE = "montage_ende"                # id=Werkstück, ressource=Station
+# Vorschläge für noch nicht simulierte Ereignisse (docs/pruefprogramm.md, Abschnitt 3).
+# Andere Namen übernimmt die Prüfung: nur hier ändern.
+BOX_ENTNOMMEN = "box_entnommen"              # optional; id=Lieferung; zustand: station=RASSx
+BEARBEITUNG_VERPASST = "bearbeitung_verpasst"  # id=Werkstück, ressource=Station; zustand: grund=material|station_belegt|vorgaenger
+WEITERFAHRT = "weiterfahrt"                  # id=Werkstück, ressource=Station
 FAHRZEUG_ENTZOGEN = "fahrzeug_entzogen"      # id=Fahrzeug
 FAHRZEUG_ZURUECK = "fahrzeug_zurueck"        # id=Fahrzeug
 GRUENDE = ("material", "station_belegt", "vorgaenger")
@@ -55,9 +58,11 @@ GRUENDE = ("material", "station_belegt", "vorgaenger")
 # ---------- Parameter ----------
 KAPAZITAET = 2        # Boxplätze je RASS, ergebnisse/parametertabelle.csv (boxplaetze_RASS1 bis _RASS3)
 BOXPLAETZE = 8        # Positionen je Box (Box-Typ 29), MES tblboxdef PosCount
-# Umlaufzeit je Station in s. ANNAHME W1, nur für RASS2 hergeleitet (docs/montage-rass2-boxinhalt-wiederkehr.md),
-# Spanne 150–195 s bis zur Klärung; soll laut Aufgabenstellung S. 4 aus dem Referenzpaket kommen.
-UMLAUFZEIT = {"RASS2": 150}
+# Umlaufzeit je Station in s. ANNAHME W1 (docs/montage-rass2-boxinhalt-wiederkehr.md): RASS1, RASS2 und RASS3
+# liegen auf derselben geschlossenen Schleife, eine Runde ist von jeder Station aus gleich lang.
+# Spanne 150–195 s bis zur Klärung des Wegs an Station 10 (W2); soll laut Aufgabenstellung S. 4 aus dem
+# Referenzpaket kommen. Für Modelltests mit eigener Testvorgabe überschreiben, z. B. T2: --umlaufzeit RASS1=20.
+UMLAUFZEIT = {"RASS1": 150, "RASS2": 150, "RASS3": 150}
 # Komponenten je Werkstück und Station (PNo: Stück), siehe docs/pruefprogramm.md, Abschnitt 2
 BEDARF = {"RASS1": {"800": 1, "814": 1}, "RASS2": {"813": 1, "811": 1}, "RASS3": {"831": 1}}
 REIHENFOLGE = ["RASS1", "RASS2", "RASS3"]   # MES tblstepdef, WPNo 1000
@@ -81,10 +86,11 @@ def pruefe_bericht(log, umlaufzeit=None, kapazitaet=KAPAZITAET, bedarf=BEDARF):
     log = sorted(log, key=lambda e: float(e["zeit"]))
     vorhanden = {e["ereignis"] for e in log}
     nicht_pruefbar = [r for r, noetig in REGELN.items() if not any(n in vorhanden for n in noetig)]
-    p5_aktiv = BOX_ENTNOMMEN in vorhanden
-    if MATERIAL_AN_STATION in vorhanden and not p5_aktiv:
-        nicht_pruefbar.append("P5 (bedingt: keine box_entnommen-Ereignisse, Plätze werden nie frei)")
-    ohne_umlauf = set()
+    p5 = p5_modus(log)
+    p5_aktiv = p5 in ("box_entnommen", "saetze")
+    if p5 == "bedingt":
+        nicht_pruefbar.append("P5 (bedingt: weder box_entnommen noch Satzangabe für alle Boxen, Plätze werden nie frei)")
+    ohne_umlauf, vorgaenger_unbekannt = set(), set()
 
     # Transport (P1-P4, P11, P12)
     bereit, zugeordnet, ziel, saetze = {}, defaultdict(list), {}, {}
@@ -101,6 +107,9 @@ def pruefe_bericht(log, umlaufzeit=None, kapazitaet=KAPAZITAET, bedarf=BEDARF):
     ankunft = defaultdict(set)            # (werkstück, station) -> Ankunftszeiten
     erwartet_zurueck = {}                 # (werkstück, station) -> Zeitpunkt
     verpasst_bei = set()                  # (werkstück, station, zeit)
+
+    def vorgaenger_bekannt(st):
+        return st in REIHENFOLGE and REIHENFOLGE.index(st) > 0
 
     def vorgaenger_fertig(w, st, t):
         if st in REIHENFOLGE and REIHENFOLGE.index(st) > 0:
@@ -187,7 +196,9 @@ def pruefe_bericht(log, umlaufzeit=None, kapazitaet=KAPAZITAET, bedarf=BEDARF):
             gilt = {"material": not satz_da(i, r), "station_belegt": r in laufend,
                     "vorgaenger": not vorgaenger_fertig(i, r, t)}
             grund = z.get("grund")
-            if not any(gilt.values()):
+            if grund == "vorgaenger" and not vorgaenger_bekannt(r):
+                vorgaenger_unbekannt.add(r)      # Vorgänger nicht im Protokoll: nicht prüfbar
+            elif not any(gilt.values()):
                 fehler.append(f"P10: t={t:g} {i}: Bearbeitung an {r} verpasst, obwohl Satz da, Station frei und Vorgänger fertig")
             elif grund and grund not in GRUENDE:
                 fehler.append(f"P10: t={t:g} {i}: unbekannter Grund '{grund}' (zulässig: {', '.join(GRUENDE)})")
@@ -253,12 +264,19 @@ def pruefe_bericht(log, umlaufzeit=None, kapazitaet=KAPAZITAET, bedarf=BEDARF):
                 fehler.append(f"P7: t={t:g} {i} an {r}: verbraucht {ist}, Bedarf {bedarf.get(r)}")
             del laufend[r]
             fertig[i][r] = t
+            box = montage[k]["box"]
+            # ANNAHME (nur ohne box_entnommen): Platz frei, sobald alle Sätze der Box verbraucht sind
+            if p5 == "saetze" and box in saetze and all(r in fertig[w] for w in saetze[box]):
+                boxen[r].discard(box)
 
     for i, fz in zugeordnet.items():
         if len(fz) > 1:
             fehler.append(f"P1: {i} mehrfach zugeordnet ({fz})")
     if ohne_umlauf:
         nicht_pruefbar.append(f"P10 Wiederkehr an {', '.join(sorted(ohne_umlauf))} (keine Umlaufzeit festgelegt)")
+    if vorgaenger_unbekannt:
+        nicht_pruefbar.append(f"P10 Grund „vorgaenger“ an {', '.join(sorted(vorgaenger_unbekannt))} "
+                              "(kein Vorgänger im Protokoll bekannt)")
 
     offen = [f"Lieferung {i} bereit, nicht geliefert" for i in bereit if i not in geliefert]
     offen += [f"Montage {i} an {r} läuft noch" for r, i in laufend.items()]
@@ -270,6 +288,19 @@ def pruefe_bericht(log, umlaufzeit=None, kapazitaet=KAPAZITAET, bedarf=BEDARF):
         if rest and box in geliefert:
             offen.append(f"Box {box}: Restmaterial {rest} (Zugang = Verbrauch + Rest)")
     return fehler, nicht_pruefbar, offen
+
+
+def p5_modus(log):
+    """Wie P5 Plätze freigibt: 'box_entnommen' (Ereignis), 'saetze' (ANNAHME: frei nach letztem Satz),
+    'bedingt' (Plätze werden nie frei) oder None (keine Lieferung an eine Station)."""
+    ev = {e["ereignis"] for e in log}
+    if MATERIAL_AN_STATION not in ev:
+        return None
+    if BOX_ENTNOMMEN in ev:
+        return "box_entnommen"
+    mit_saetze = {e["id"] for e in log if e["ereignis"] == LIEFERBEREIT and "saetze" in zustand(e)}
+    geliefert = {e["id"] for e in log if e["ereignis"] == MATERIAL_AN_STATION}
+    return "saetze" if geliefert <= mit_saetze else "bedingt"
 
 
 def pruefe(log, **kw):
@@ -334,6 +365,19 @@ def selbsttest():
     drei = [_e(0, LIEFERBEREIT, f"L{n}", zustand="ziel=RASS1") for n in (1, 2, 3)] \
         + [_e(n, ZUORDNUNG, f"L{n}", f"R{n}") for n in (1, 2, 3)] \
         + [_e(50 + n, MATERIAL_AN_STATION, f"L{n}", f"R{n}", "station=RASS1") for n in (1, 2, 3)]
+
+    def platz(bis_ende):
+        """RASS1, 2 Plätze, kein box_entnommen: L3 kommt nach (True) oder vor (False) dem letzten Satz von L1."""
+        t3 = 300 if bis_ende else 150
+        log = [_e(0, LIEFERBEREIT, f"L{n}", zustand=f"ziel=RASS1 saetze=W{n}") for n in (1, 2, 3)]
+        log += [_e(n, ZUORDNUNG, f"L{n}", f"R{n}") for n in (1, 2)]
+        log += [_e(50 + n, MATERIAL_AN_STATION, f"L{n}", f"R{n}", "station=RASS1") for n in (1, 2)]
+        log += [_e(60, WERKSTUECK_ANKUNFT, "W1", "RASS1"), _e(60, MONTAGE_START, "W1", "RASS1", "box=L1"),
+                _e(60, KOMPONENTE_VERBRAUCHT, "W1", "RASS1", "box=L1 pno=800"),
+                _e(60, KOMPONENTE_VERBRAUCHT, "W1", "RASS1", "box=L1 pno=814"),
+                _e(196, MONTAGE_ENDE, "W1", "RASS1"),
+                _e(t3 - 50, ZUORDNUNG, "L3", "R3"), _e(t3, MATERIAL_AN_STATION, "L3", "R3", "station=RASS1")]
+        return log
     faelle = {
         # korrekte Abläufe: keine Verstöße
         "korrekt (Transport)": (ok, set()),
@@ -344,6 +388,13 @@ def selbsttest():
                                                     _e(345, BEARBEITUNG_VERPASST, "W2", "RASS2", "grund=vorgaenger"),
                                                     _e(345, WEITERFAHRT, "W2", "RASS2")), set()),
         "korrekt (Plätze nie frei: P5 bedingt)": (drei, set()),
+        "korrekt (Platz frei nach letztem Satz)": (platz(bis_ende=True), set()),
+        "korrekt (Grund vorgaenger an RASS1 nicht prüfbar)": (
+            [_e(0, LIEFERBEREIT, "L1", zustand="ziel=RASS1 saetze=W1"), _e(0, ZUORDNUNG, "L1", "R1"),
+             _e(15, MATERIAL_AN_STATION, "L1", "R1", "station=RASS1"), _e(15, FAHRZEUG_FREI, "R1", "R1"),
+             _e(20, WERKSTUECK_ANKUNFT, "W1", "RASS1"),
+             _e(20, BEARBEITUNG_VERPASST, "W1", "RASS1", "grund=vorgaenger"),
+             _e(20, WEITERFAHRT, "W1", "RASS1")], set()),
         # je ein Verstoß
         "Mehrfachzuordnung": (ok[:2] + [_e(1, ZUORDNUNG, "L1", "R2")] + [dict(ok[2], ressource="R2")], {"P1"}),
         "Doppelbindung": (ok[:2] + [{"zeit": 1, "ereignis": "lieferbereit", "id": "L2", "ressource": ""},
@@ -353,6 +404,7 @@ def selbsttest():
         "Zuordnung vor Bereitschaft": ([{"zeit": 0, "ereignis": "zuordnung", "id": "L1", "ressource": "R1"},
                                         {"zeit": 5, "ereignis": "lieferbereit", "id": "L1", "ressource": ""}], {"P4"}),
         "Übergabeplatz überfüllt": (drei + [_e(60, BOX_ENTNOMMEN, "L1", zustand="station=RASS1")], {"P5"}),
+        "Übergabeplatz überfüllt (ohne box_entnommen)": (platz(bis_ende=False), {"P5"}),
         "Box zu voll": ([_e(0, LIEFERBEREIT, "L1", zustand="ziel=RASS2 saetze=A,B,C,D,E")], {"P6"}),
         "Montage ohne eigenen Satz": (_ersetze(k, 0, zustand="ziel=RASS1 saetze=W9"), {"P6"}),
         "Falsches Teil verbraucht": (_ersetze(k, i[(KOMPONENTE_VERBRAUCHT, "W1", 420)], zustand="box=L2 pno=800"), {"P7"}),
@@ -400,7 +452,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--protokoll", default=str(PROJEKT / "ergebnisse" / "ereignisprotokoll_fifo_konkurrenz.csv"))
     p.add_argument("--umlaufzeit", action="append", metavar="STATION=SEKUNDEN",
-                   help="Umlaufzeit je Station, z. B. RASS2=195 (Standard: RASS2=150, ANNAHME W1)")
+                   help="Umlaufzeit je Station, z. B. RASS2=195 oder für T2 RASS1=20 "
+                        "(Standard: RASS1 bis RASS3 je 150 s, ANNAHME W1)")
     p.add_argument("--selbsttest", action="store_true")
     args = p.parse_args()
     if args.selbsttest:
@@ -411,6 +464,9 @@ def main():
     print("\n".join(fehler) if fehler else f"Keine Verstöße in {args.protokoll}")
     if nicht_pruefbar:
         print(f"Nicht prüfbar (keine passenden Ereignisse im Protokoll): {', '.join(nicht_pruefbar)}")
+    if p5_modus(log) == "saetze":
+        print("Hinweis P5: kein box_entnommen im Protokoll; Platz gilt als frei, sobald alle Sätze der Box "
+              "verbraucht sind (ANNAHME, docs/pruefprogramm.md)")
     if offen:
         print("Offen am Laufende:\n  " + "\n  ".join(offen))
 

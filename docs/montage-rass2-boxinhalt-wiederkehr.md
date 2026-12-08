@@ -67,8 +67,8 @@ Ableitung: Die Menge 1 Stück je Boxposition ergibt sich daraus, dass `tblboxpos
 
 Die folgenden Werte stehen nicht in den vorliegenden Unterlagen. Sie sind **Annahmen für Tests**, nicht vom Labor bestätigt, und **Platzhalter bis zum Referenzpaket**: Sobald es vorliegt, gelten seine Regeln.
 
-> **⚠ ANNAHME W1 · Umlaufzeit RASS2 → RASS2 = 150 s, Spanne 150–195 s** (je nach Weg an Station 10, W2)
-> Begründung: 10 Bandabschnitte (W2a) bzw. 13 Bandabschnitte (W2b) laut `tbltopology` (A7) × 15 s. Die 15 s sind der Median der Übergangszeit zwischen benachbarten Stationen aus `tblfinstep` (A10).
+> **⚠ ANNAHME W1 · Umlaufzeit = 150 s für RASS1, RASS2 und RASS3, Spanne 150–195 s** (je nach Weg an Station 10, W2)
+> Begründung: 10 Bandabschnitte (W2a) bzw. 13 Bandabschnitte (W2b) laut `tbltopology` (A7) × 15 s. RASS1 (Station 2), RASS2 (4) und RASS3 (6) liegen in beiden Varianten auf derselben geschlossenen Schleife; eine Runde ist deshalb von jeder dieser Stationen aus gleich lang. Parameter: `ergebnisse/parametertabelle.csv`, `umlaufzeit_RASS1_bis_RASS3`. Die 15 s sind der Median der Übergangszeit zwischen benachbarten Stationen aus `tblfinstep` (A10).
 > Einschränkung: Gemessen sind nur 3 der 10 Abschnitte (RASS1 → Messen, RASS2 → Kamera, RASS3 → Funktionstest); für die übrigen wird derselbe Wert übertragen. Die Messwerte enthalten das Anhalten an der nächsten Station; ein Werkstück, das nur vorbeifährt, ist eventuell schneller. Die Übergangszeiten (A10) sind nach Ausschluss von Übergängen über 1 h berechnet; das betrifft einen Übergang RASS3 → Funktionstest, der Median bleibt gleich (`ergebnisse/uebergangszeiten_stationen.csv`, PR zur Datenqualität).
 
 > **⚠ ANNAHME W2 · Weg an Station 10 ungeklärt, zwei Varianten**
