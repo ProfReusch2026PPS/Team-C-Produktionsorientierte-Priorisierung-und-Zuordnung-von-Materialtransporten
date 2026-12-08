@@ -10,6 +10,7 @@ ALLE Zahlen in DEMO_* sind erfundene Platzhalter (Szenarioannahmen), keine MES-W
 
 Aufruf:  python -m src.simulation --regel fifo|gesamt|produktion
 """
+from collections import deque
 import argparse
 import csv
 
@@ -64,6 +65,7 @@ class Modell:
         self.env, self.regel = env, regel
         self.pos = dict(fahrzeuge)
         self.frei = set(fahrzeuge)
+        self.entzugsdauern = {fz: deque() for fz in fahrzeuge}
         self.offene = []
         self.boxen_an_station = {}
         self.uebergabeplaetze = {
@@ -175,6 +177,25 @@ class Modell:
         self.protokoll("box_entnommen", box_id, zustand=f"station={station}")
         self.uebergabeplaetze[station].release(platz)
 
+    def entzug_anfordern(self, fz, zeitpunkt, dauer):
+        if dauer <= 0:
+            raise ValueError("Die Entzugsdauer muss positiv sein")
+        yield self.env.timeout(zeitpunkt - self.env.now)
+        self.entzugsdauern[fz].append(dauer)
+        self.protokoll("entzug_angefordert", fz, fz, zustand=f"dauer={dauer}")
+        if fz in self.frei:
+            self.frei.remove(fz)
+            yield from self.entzug_ausfuehren(fz)
+
+    def entzug_ausfuehren(self, fz):
+        while self.entzugsdauern[fz]:
+            dauer = self.entzugsdauern[fz].popleft()
+            self.protokoll("fahrzeug_entzogen", fz, fz, zustand=f"dauer={dauer}")
+            yield self.env.timeout(dauer)
+            self.protokoll("fahrzeug_zurueck", fz, fz, zustand=f"pos={self.pos[fz]}")
+        self.frei.add(fz)
+        self.anstossen()
+
     def transport(self, fz, lf):
         yield self.env.timeout(self.fahrzeit(self.pos[fz], lf["abholort"]))
         self.pos[fz] = lf["abholort"]
@@ -201,9 +222,12 @@ class Modell:
         self.boxen_an_station[lf["id"]] = lf
         self.protokoll("material_an_station", lf["id"], fz, zustand=f"station={lf['ziel']}")
 
-        self.frei.add(fz)
         self.protokoll("fahrzeug_frei", fz, fz, zustand=f"pos={self.pos[fz]}")
-        self.anstossen()
+        if self.entzugsdauern[fz]:
+            yield from self.entzug_ausfuehren(fz)
+        else:
+            self.frei.add(fz)
+            self.anstossen()
 
 def simuliere(regelname, max_zeit=10_000, szenario="demo"):
     env = simpy.Environment()
@@ -250,16 +274,19 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
             m.leere_box_freigeben("L1")
 
         env.process(testfreigabe())
-    elif szenario == "t4":
+    elif szenario in ("t4", "t7"):
         from .testdatensatz import KONKURRENZ, lade_testdatensatz
 
         fahrzeuge, fahrzeit_fn, lieferungen, _ = lade_testdatensatz(KONKURRENZ)
-        # T4: Zwei Lieferungen sind ab 0 s bereit, nur R24 ist verfuegbar.
+        # T4/T7: Zwei Lieferungen sind ab 0 s bereit, nur R24 ist verfuegbar.
         boxen = [dict(lf, bereit=0) for lf in lieferungen if lf["id"] in ("L1", "L2")]
         m = Modell(
             env, regel, {"R24": fahrzeuge["R24"]}, boxen,
             fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0,
         )
+        if szenario == "t7":
+            # Testvorgabe: Anforderung bei 50 s; Sperre ab Freigabe fuer 60 s.
+            env.process(m.entzug_anfordern("R24", zeitpunkt=50, dauer=60))
     elif szenario == "demo":
         m = Modell(env, regel, DEMO_FAHRZEUGE, DEMO_LIEFERUNGEN)
     elif szenario in ("t1", "t2", "t3"):
@@ -291,7 +318,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t3", "t4", "t5", "t6b"], default="demo")
+    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t3", "t4", "t5", "t6b", "t7"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)

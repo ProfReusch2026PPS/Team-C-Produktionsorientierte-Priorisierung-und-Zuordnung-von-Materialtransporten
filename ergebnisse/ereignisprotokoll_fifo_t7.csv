@@ -1,0 +1,18 @@
+﻿zeit;ereignis;id;ressource;zustand
+0;lieferbereit;L1;;ziel=RASS1 saetze=P1.1,P1.2,P1.3
+0;lieferbereit;L2;;ziel=RASS1 saetze=P2.1,P2.2,P2.3
+0;zuordnung;L1;R24;
+0;ankunft_abholort;L1;R24;pos=PICKSORT
+0;beladen;L1;R24;
+50;entzug_angefordert;R24;R24;dauer=60
+123;ankunft_ziel;L1;R24;pos=RASS1
+123;material_an_station;L1;R24;station=RASS1
+123;fahrzeug_frei;R24;R24;pos=RASS1
+123;fahrzeug_entzogen;R24;R24;dauer=60
+183;fahrzeug_zurueck;R24;R24;pos=RASS1
+183;zuordnung;L2;R24;
+306;ankunft_abholort;L2;R24;pos=PICKSORT
+306;beladen;L2;R24;
+429;ankunft_ziel;L2;R24;pos=RASS1
+429;material_an_station;L2;R24;station=RASS1
+429;fahrzeug_frei;R24;R24;pos=RASS1
