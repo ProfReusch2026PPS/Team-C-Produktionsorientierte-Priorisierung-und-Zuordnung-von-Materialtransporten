@@ -30,6 +30,7 @@ DEMO_LIEFERUNGEN = [
     {"id": "L4", "bereit": 50, "abholort": "Lager", "ziel": "S2"},
 ]
 BELADEN, ENTLADEN = 10, 10  # Sekunden, Platzhalter
+VORGAENGER = {"RASS2": "RASS1", "RASS3": "RASS2"}
 KOMPONENTEN_JE_SATZ = {
     "RASS1": ("800", "814"),
     "RASS2": ("813", "811"),
@@ -71,6 +72,7 @@ class Modell:
         }
         self.platzreservierungen = {}
         self.verbrauchte_saetze = set()
+        self.abgeschlossene_montagen = set()
         self.log = []
         self.trigger = env.event()
         for lf in lieferungen:
@@ -135,13 +137,17 @@ class Modell:
         while True:
             yield Werkstueckbesuch(self.env)
             self.protokoll("werkstueck_ankunft", werkstueck, station)
-            box_id = self.verbrauche_materialsatz(werkstueck, station)
-
-            if box_id is not None:
-                break
+            vorgaenger = VORGAENGER.get(station)
+            if vorgaenger and (werkstueck, vorgaenger) not in self.abgeschlossene_montagen:
+                grund = "vorgaenger"
+            else:
+                box_id = self.verbrauche_materialsatz(werkstueck, station)
+                if box_id is not None:
+                    break
+                grund = "material"
 
             self.protokoll("bearbeitung_verpasst", werkstueck, station,
-                           zustand="grund=material")
+                           zustand=f"grund={grund}")
             self.protokoll("weiterfahrt", werkstueck, station)
 
             if umlaufdauer is None:
@@ -156,6 +162,7 @@ class Modell:
             )
 
         yield self.env.timeout(montage_dauer)
+        self.abgeschlossene_montagen.add((werkstueck, station))
         self.protokoll("montage_ende", werkstueck, station)
 
     def leere_box_freigeben(self, box_id):
@@ -210,6 +217,19 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
             env, regel, fahrzeuge, lieferungen,
             fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0,
         )
+    elif szenario == "t6b":
+        # Vollstaendige Saetze an beiden Stationen; beim ersten RASS2-Besuch fehlt der Vorgaenger.
+        boxen = [
+            {"id": "L1", "bereit": 0, "abholort": "PICKSORT", "ziel": "RASS1", "saetze": "W1"},
+            {"id": "L2", "bereit": 0, "abholort": "PICKSORT", "ziel": "RASS2", "saetze": "W1"},
+        ]
+        m = Modell(
+            env, regel, {"R24": "PICKSORT", "R25": "PICKSORT"}, boxen,
+            fahrzeit_fn=lambda start, ziel: 0 if start == ziel else 10,
+            beladezeit=0, entladezeit=0,
+        )
+        env.process(m.werkstueck_ankunft("W1", "RASS2", 30, 121, umlaufdauer=150))
+        env.process(m.werkstueck_ankunft("W1", "RASS1", 40, 136))
     elif szenario == "t5":
         # Kontrollierter Kapazitaetstest mit festen Testzeiten in Sekunden.
         boxen = [
@@ -271,7 +291,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t3", "t4", "t5"], default="demo")
+    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t3", "t4", "t5", "t6b"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)
