@@ -62,7 +62,7 @@ def _naechster_bedarf(lieferung, produktionsbedarf):
         if b.get("station") == lieferung.get("ziel")
         and b.get("werkstueck") in saetze
         and b.get("material_fehlend", True)
-        and b.get("vorgaenger_fertig", True)
+        and b.get("vorgaenger_fertig", True)\n        and b.get("station_frei", True)
     ]
     if not passend:
         return None
