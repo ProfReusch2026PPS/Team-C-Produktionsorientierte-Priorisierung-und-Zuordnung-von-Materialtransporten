@@ -1,4 +1,4 @@
-# Unabhängiges Prüfprogramm (Stand 07.12.2026)
+# Unabhängiges Prüfprogramm (Stand 08.12.2026)
 
 Arbeitspaket A (Viola). Code: [`src/pruefung.py`](../src/pruefung.py). Die Prüfung liest nur das Ereignisprotokoll (Zeit, Ereignis, Identität, Ressource, Zustand) und nutzt weder Planer noch Simulation.
 
@@ -72,10 +72,25 @@ python -m src.pruefung --protokoll <T2-Protokoll> --umlaufzeit RASS1=20  # Model
 
 `pruefe(log)` liefert wie bisher die Liste der Verstöße; `pruefe_bericht(log)` zusätzlich die nicht prüfbaren Regeln und die offenen Einheiten.
 
+### Alle Protokolle in einem Durchgang (`src/pruefung_alle.py`, Stand 08.12.2026)
+
+```
+python -m src.pruefung_alle                                 # alle ergebnisse/ereignisprotokoll_*.csv
+python -m src.pruefung_alle --ordner <ordner> --muster "ereignisprotokoll_*_AP-*.csv" --ausgabe <ordner>
+```
+
+Für die Endprüfung, sobald Moritz' Läufe (Modelltests, Basisfall, Stressfälle, Sensitivität) im Ordner `ergebnisse/` liegen. Eigenes Modul statt einer Option in `src/pruefung.py`, damit der Einzelaufruf und der Selbsttest unverändert bleiben. Es nutzt nur `src/pruefung.py` (`pruefe_bericht`, `p5_modus`, `UMLAUFZEIT`), nicht Planer oder Simulation (Aufgabenstellung S. 7: Planung, Simulation und Ergebnisprüfung getrennt aufrufbar). Die Protokolle werden nur gelesen, nicht verändert oder neu erzeugt.
+
+- **Dateinamen:** `ereignisprotokoll_<regel>_<szenario>.csv`, wie `src/simulation.py` sie schreibt (Funktion `main`). Regel = Text bis zum ersten Unterstrich, Szenario = der Rest; das Szenario darf also Unterstriche enthalten (z. B. `stressfall_1`), die Regel nicht. Die Regelnamen in `src/planer.py` (`fifo`, `gesamt`, `produktion`) und die Szenarionamen in `data/testdaten/sensitivitaet/szenarien.csv` (`PW-…`, `AP-…`) lassen sich so eindeutig zerlegen. Passt ein Name nicht (z. B. das Demo-Protokoll `ereignisprotokoll_fifo.csv`), steht das im Bericht; die Datei wird trotzdem geprüft, Regel und Szenario bleiben leer.
+- **Sonderparameter:** [`data/pruefung_sonderparameter.csv`](../data/pruefung_sonderparameter.csv), Spalten `muster;parameter;wert;begruendung`. `muster` ist ein Dateimuster (`*` und `?`, Groß-/Kleinschreibung zählt), `parameter` ist `umlaufzeit_<Station>` (Sekunden) oder `kapazitaet` (Boxplätze je Station); eine Begründung mit Fundstelle ist Pflicht. Zeilen, deren `muster` mit `#` beginnt, sind Kommentare. Eine falsche Kopfzeile, ein unbekannter Parameter oder ein ungültiger Wert brechen den Lauf ab (Rückgabewert 2). Ohne Treffer gelten `UMLAUFZEIT` und `KAPAZITAET` aus `src/pruefung.py`. Setzen zwei passende Zeilen denselben Parameter verschieden, wird das Protokoll nicht geprüft und als widersprüchlich gemeldet (kein geratener Vorrang). Eingetragen ist nur T2 (`umlaufzeit_RASS1` = 20 s, Testvorgabe aus `docs/simpy-arbeitsplan.md`, Abschnitt „Projekttests für das SimPy-Modell“). Für die Sensitivitätsszenarien gilt laut `szenarien.csv` (`szenario = alle`, `umlaufzeit_RASS1_bis_RASS3`) dieselbe Umlaufzeit von 150 s wie der Standard; sie brauchen keinen Eintrag.
+- **Ausgabe:** `ergebnisse/pruefbericht_alle.csv` (`;`, UTF-8 mit BOM; je Protokoll Datei, Regel, Szenario, Status, Anzahl Ereignisse, Umlaufzeiten, Sonderparameter, P5-Modus, Anzahl und Text der Verstöße, nicht prüfbare Regeln, offene Einheiten; mehrere Einträge in einer Zelle durch ` | ` getrennt) und `ergebnisse/pruefbericht_alle.md` (Übersichtstabelle mit Datum, Commit-Hash und Aufruf; „+ lokale Änderungen“, wenn nicht eingecheckte Dateien beteiligt sind). Beide Dateien werden bei jedem Lauf neu geschrieben, nicht von Hand bearbeiten; sie werden nie selbst als Protokoll gelesen, auch wenn `--muster` auf sie passt. **Reproduzierbarer Stand:** erst Code und Protokolle committen, dann `python -m src.pruefung_alle` laufen lassen und den Bericht in einem eigenen Commit nachschieben. Der Hash im Bericht ist dann der Stand, aus dem er erzeugt wurde; „+ lokale Änderungen“ darf im eingecheckten Bericht nicht stehen.
+- **Rückgabewert:** `0`, wenn alle Protokolle ohne Verstöße sind; `1`, wenn mindestens ein Protokoll Verstöße hat, nicht lesbar ist (keine UTF-8-Datei, Spalten `zeit`, `ereignis` oder `id` fehlen oder leer, Zeit keine endliche Zahl, keine Ereignisse), widersprüchliche Sonderparameter hat oder gar kein Protokoll gefunden wird; `2`, wenn die Konfigurationsdatei fehlerhaft ist (dann wird nichts geprüft). Die übrigen Protokolle werden in jedem Fall weiter geprüft.
+
 **Nachweis (Stand 07.12.2026):**
 - Selbsttest: 26 Fälle bestanden („Selbsttest bestanden.“), davon 6 korrekte Abläufe ohne Verstoß (neu: Platz frei nach letztem Satz, Grund `vorgaenger` an RASS1 nicht prüfbar; neuer Fehlerfall: Übergabeplatz überfüllt ohne `box_entnommen`). **Jeder Fall muss genau die erwarteten Regeln auslösen** (nicht nur mindestens). Jede Regel P1–P12 hat mindestens einen eigenen fehlerhaften Fall; nur „Lieferung an falsche Station“ löst bewusst zwei Regeln aus (P11 und P6 als Folgefehler).
 - `ereignisprotokoll_fifo_konkurrenz.csv` und `ereignisprotokoll_gesamt_konkurrenz.csv`: keine Verstöße; nicht prüfbar P6–P10 und P12 (keine Montage- und Entzugsereignisse); P5 bedingt prüfbar (weder `box_entnommen` noch `saetze`).
 - Branch `moritz/simpy-modell-versuchslaeufe`, Szenarien `t1` und `konkurrenz` (neu erzeugt, mit `saetze`): keine Verstöße; P5 mit der Annahme „Platz frei nach letztem Satz“.
+- **Sammelprüfung (08.12.2026):** `python -m src.pruefung_alle` über die fünf Protokolle in `main` (Konkurrenz `fifo`/`gesamt`, T1, T2, T4): alle ohne Verstöße, Rückgabewert 0, Bericht [`ergebnisse/pruefbericht_alle.md`](../ergebnisse/pruefbericht_alle.md). T2 besteht nur mit dem Sonderparameter; ohne ihn meldet P10 die Wiederkehr bei 40 s statt 170 s (Rückgabewert 1). Ein absichtlich fehlerhaftes Protokoll (zweite Zuordnung von L1 an R25, nur in einem temporären Ordner) wird mit P1 und P11 erkannt, Rückgabewert 1; nicht lesbare Dateien, falsche Namen und CRLF-Zeilenenden (so schreibt `src/simulation.py` neue Protokolle; die eingecheckten haben LF) wurden ebenfalls dort getestet.
 
 ## 5. Grenzen
 
