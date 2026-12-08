@@ -55,7 +55,8 @@ class Werkstueckbesuch(simpy.Event):
 
 class Modell:
     def __init__(self, env, regel, fahrzeuge, lieferungen, *,
-                 fahrzeit_fn=fahrzeit, beladezeit=BELADEN, entladezeit=ENTLADEN):
+                 fahrzeit_fn=fahrzeit, beladezeit=BELADEN, entladezeit=ENTLADEN,
+                 platzkapazitaeten=None):
         self.fahrzeit = fahrzeit_fn
         self.beladezeit = beladezeit
         self.entladezeit = entladezeit
@@ -64,6 +65,11 @@ class Modell:
         self.frei = set(fahrzeuge)
         self.offene = []
         self.boxen_an_station = {}
+        self.uebergabeplaetze = {
+            station: simpy.Resource(env, capacity=n)
+            for station, n in (platzkapazitaeten or {}).items()
+        }
+        self.platzreservierungen = {}
         self.verbrauchte_saetze = set()
         self.log = []
         self.trigger = env.event()
@@ -152,6 +158,16 @@ class Modell:
         yield self.env.timeout(montage_dauer)
         self.protokoll("montage_ende", werkstueck, station)
 
+    def leere_box_freigeben(self, box_id):
+        box = self.boxen_an_station[box_id]
+        station = box["ziel"]
+        if not all((w, station) in self.verbrauchte_saetze for w in box["saetze"].split(",")):
+            raise ValueError(f"{box_id} enthaelt noch reservierte Materialsaetze")
+        platz = self.platzreservierungen.pop(box_id)
+        del self.boxen_an_station[box_id]
+        self.protokoll("box_entnommen", box_id, zustand=f"station={station}")
+        self.uebergabeplaetze[station].release(platz)
+
     def transport(self, fz, lf):
         yield self.env.timeout(self.fahrzeit(self.pos[fz], lf["abholort"]))
         self.pos[fz] = lf["abholort"]
@@ -163,6 +179,16 @@ class Modell:
         yield self.env.timeout(self.fahrzeit(lf["abholort"], lf["ziel"]))
         self.pos[fz] = lf["ziel"]
         self.protokoll("ankunft_ziel", lf["id"], fz, zustand=f"pos={self.pos[fz]}")
+
+        plaetze = self.uebergabeplaetze.get(lf["ziel"])
+        if plaetze is not None:
+            ankunft = self.env.now
+            platz = plaetze.request()
+            yield platz
+            self.platzreservierungen[lf["id"]] = platz
+            if self.env.now > ankunft:
+                self.protokoll("transportwartezeit", lf["id"], fz,
+                               zustand=f"station={lf['ziel']} dauer={self.env.now - ankunft}")
 
         yield self.env.timeout(self.entladezeit)
         self.boxen_an_station[lf["id"]] = lf
@@ -184,6 +210,26 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
             env, regel, fahrzeuge, lieferungen,
             fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0,
         )
+    elif szenario == "t5":
+        # Kontrollierter Kapazitaetstest mit festen Testzeiten in Sekunden.
+        boxen = [
+            {"id": f"L{i}", "bereit": 0, "abholort": "PICKSORT", "ziel": "RASS1",
+             "saetze": f"W{i}"}
+            for i in range(1, 4)
+        ]
+        m = Modell(
+            env, regel, {"R24": "PICKSORT"}, boxen,
+            fahrzeit_fn=lambda start, ziel: 0 if start == ziel else 10,
+            beladezeit=0, entladezeit=0, platzkapazitaeten={"RASS1": 2},
+        )
+        env.process(m.werkstueck_ankunft("W1", "RASS1", 52, 5))
+
+        def testfreigabe():
+            # Fester Testzeitpunkt; die allgemeine Freigaberegel ist noch offen.
+            yield env.timeout(60)
+            m.leere_box_freigeben("L1")
+
+        env.process(testfreigabe())
     elif szenario == "t4":
         from .testdatensatz import KONKURRENZ, lade_testdatensatz
 
@@ -225,7 +271,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t3", "t4"], default="demo")
+    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t3", "t4", "t5"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)

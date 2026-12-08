@@ -1,0 +1,29 @@
+﻿zeit;ereignis;id;ressource;zustand
+0;lieferbereit;L1;;ziel=RASS1 saetze=W1
+0;lieferbereit;L2;;ziel=RASS1 saetze=W2
+0;lieferbereit;L3;;ziel=RASS1 saetze=W3
+0;zuordnung;L1;R24;
+0;ankunft_abholort;L1;R24;pos=PICKSORT
+0;beladen;L1;R24;
+10;ankunft_ziel;L1;R24;pos=RASS1
+10;material_an_station;L1;R24;station=RASS1
+10;fahrzeug_frei;R24;R24;pos=RASS1
+10;zuordnung;L2;R24;
+20;ankunft_abholort;L2;R24;pos=PICKSORT
+20;beladen;L2;R24;
+30;ankunft_ziel;L2;R24;pos=RASS1
+30;material_an_station;L2;R24;station=RASS1
+30;fahrzeug_frei;R24;R24;pos=RASS1
+30;zuordnung;L3;R24;
+40;ankunft_abholort;L3;R24;pos=PICKSORT
+40;beladen;L3;R24;
+50;ankunft_ziel;L3;R24;pos=RASS1
+52;werkstueck_ankunft;W1;RASS1;
+52;montage_start;W1;RASS1;box=L1
+52;komponente_verbraucht;W1;RASS1;box=L1 pno=800
+52;komponente_verbraucht;W1;RASS1;box=L1 pno=814
+57;montage_ende;W1;RASS1;
+60;box_entnommen;L1;;station=RASS1
+60;transportwartezeit;L3;R24;station=RASS1 dauer=10
+60;material_an_station;L3;R24;station=RASS1
+60;fahrzeug_frei;R24;R24;pos=RASS1
