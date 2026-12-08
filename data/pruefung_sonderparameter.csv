@@ -1,0 +1,2 @@
+﻿muster;parameter;wert;begruendung
+ereignisprotokoll_*_t2.csv;umlaufzeit_RASS1;20;"Modelltest T2: Wiederkehr nach 20 s ist eine Testvorgabe, keine Anlagenannahme (docs/simpy-arbeitsplan.md, Abschnitt „Projekttests für das SimPy-Modell“, T2, und Abschnitt „Meilensteine“, M3)"
