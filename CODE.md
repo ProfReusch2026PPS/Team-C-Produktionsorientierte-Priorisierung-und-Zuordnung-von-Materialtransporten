@@ -11,7 +11,7 @@ team-c-iot-factory/
 │   ├── raw/          Rohdaten-Export aus MES4 (unverändert, je Export ein Datumsordner)
 │   ├── processed/    bereinigte / abgeleitete Daten (reproduzierbar aus raw erzeugt)
 │   └── testdaten/    gemeinsame Testdatensätze (konkurrenz_2rass, testlauf_2026-11-09)
-├── docs/             Erläuterungen, u. a. parameter-und-testdaten.md
+├── docs/             Erläuterungen, u. a. parameter-und-testdaten.md, datenwoerterbuch.md
 ├── ergebnisse/       Befundregister, Parametertabelle, Ereignisprotokolle, Auswertungen
 ├── src/
 │   ├── db.py             Datenbankverbindung (Zugangsdaten aus .env)
@@ -118,4 +118,5 @@ und endet mit Rückgabewert 1, sobald ein Protokoll Verstöße hat oder nicht le
 für einen CSV-Export. Für die Snapshots braucht es `--export data/processed/snapshots/<Name>`
 (CSV-Ordner aus Schritt 1); ohne `--export` sucht es den neuesten Ordner unter `data/raw/`.
 Die fachlichen Prüfungen für die Snapshots stehen in `src/datenqualitaet_snapshots.py`.
-Erläuterung der Befunde: `docs/datenqualitaet.md`.
+Erläuterung der Befunde: `docs/datenqualitaet.md`. Bedeutung der genutzten MES-Felder und der Spalten
+aller eigenen CSV-Dateien (Testdaten, Ereignisprotokoll): `docs/datenwoerterbuch.md`.

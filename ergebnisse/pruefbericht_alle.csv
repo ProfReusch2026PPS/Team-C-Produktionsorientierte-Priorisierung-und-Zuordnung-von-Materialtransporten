@@ -2,5 +2,9 @@
 ergebnisse/ereignisprotokoll_fifo_konkurrenz.csv;fifo;konkurrenz;;ok;28;RASS1=150 RASS2=150 RASS3=150;;bedingt;0;;P6 | P7 | P8 | P9 | P10 | P12 | P5 (bedingt: weder box_entnommen noch Satzangabe für alle Boxen, Plätze werden nie frei);
 ergebnisse/ereignisprotokoll_fifo_t1.csv;fifo;t1;;ok;12;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P12;Box L1: Restmaterial {'800': 2, '814': 2} (Zugang = Verbrauch + Rest)
 ergebnisse/ereignisprotokoll_fifo_t2.csv;fifo;t2;;ok;15;RASS1=20 RASS2=150 RASS3=150;umlaufzeit_RASS1=20 (Zeile 2);saetze;0;;P12;Box L1: Restmaterial {'800': 2, '814': 2} (Zugang = Verbrauch + Rest)
+ergebnisse/ereignisprotokoll_fifo_t3.csv;fifo;t3;;ok;12;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P12;Box L1: Restmaterial {'800': 2, '814': 2} (Zugang = Verbrauch + Rest)
 ergebnisse/ereignisprotokoll_fifo_t4.csv;fifo;t4;;ok;14;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P6 | P7 | P8 | P9 | P10 | P12;Box L1: Restmaterial {'800': 3, '814': 3} (Zugang = Verbrauch + Rest) | Box L2: Restmaterial {'800': 3, '814': 3} (Zugang = Verbrauch + Rest)
+ergebnisse/ereignisprotokoll_fifo_t5.csv;fifo;t5;;ok;28;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;Box L2: Restmaterial {'800': 1, '814': 1} (Zugang = Verbrauch + Rest) | Box L3: Restmaterial {'800': 1, '814': 1} (Zugang = Verbrauch + Rest)
+ergebnisse/ereignisprotokoll_fifo_t6b.csv;fifo;t6b;;ok;27;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P12;
+ergebnisse/ereignisprotokoll_fifo_t7.csv;fifo;t7;;ok;17;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P6 | P7 | P8 | P9 | P10;Box L1: Restmaterial {'800': 3, '814': 3} (Zugang = Verbrauch + Rest) | Box L2: Restmaterial {'800': 3, '814': 3} (Zugang = Verbrauch + Rest)
 ergebnisse/ereignisprotokoll_gesamt_konkurrenz.csv;gesamt;konkurrenz;;ok;28;RASS1=150 RASS2=150 RASS3=150;;bedingt;0;;P6 | P7 | P8 | P9 | P10 | P12 | P5 (bedingt: weder box_entnommen noch Satzangabe für alle Boxen, Plätze werden nie frei);

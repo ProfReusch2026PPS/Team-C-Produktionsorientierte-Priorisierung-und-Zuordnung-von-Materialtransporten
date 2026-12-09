@@ -84,7 +84,7 @@ def berechne(dump):
     out.append(zeile("anlage_bis_box_bereit", w, "s", a, b, n, "Ableitung",
                      "tblfinorder PlannedStart bis letztes Ende OpNo 220 je Kommissionierauftrag",
                      "keine", "ANNAHME: tblfinorder.PlannedStart als Anlagezeitpunkt des Kommissionierauftrags gelesen "
-                     "(Bedeutung nicht dokumentiert). Lieferbereitschaft; hängt an der Auftragsfreigabe (Thema Team A)"))
+                     "(laut MES-Doku „geplanter Start“; dass das bei Kommissionieraufträgen der Anlagezeitpunkt ist, ist nicht dokumentiert). Lieferbereitschaft; hängt an der Auftragsfreigabe (Thema Team A)"))
 
     # Lieferzeit / Fahrzeit
     p = pd.read_csv(PROXY)
