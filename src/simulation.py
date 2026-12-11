@@ -68,9 +68,11 @@ class Modell:
         self.entzugsdauern = {fz: deque() for fz in fahrzeuge}
         self.offene = []
         self.boxen_an_station = {}
+        if platzkapazitaeten is None:
+            platzkapazitaeten = dict.fromkeys(KOMPONENTEN_JE_SATZ, 2)
         self.uebergabeplaetze = {
             station: simpy.Resource(env, capacity=n)
-            for station, n in (platzkapazitaeten or {}).items()
+            for station, n in platzkapazitaeten.items()
         }
         self.platzreservierungen = {}
         self.verbrauchte_saetze = set()
@@ -166,16 +168,18 @@ class Modell:
         yield self.env.timeout(montage_dauer)
         self.abgeschlossene_montagen.add((werkstueck, station))
         self.protokoll("montage_ende", werkstueck, station)
+        self.leere_box_freigeben(box_id)
 
     def leere_box_freigeben(self, box_id):
         box = self.boxen_an_station[box_id]
         station = box["ziel"]
-        if not all((w, station) in self.verbrauchte_saetze for w in box["saetze"].split(",")):
-            raise ValueError(f"{box_id} enthaelt noch reservierte Materialsaetze")
-        platz = self.platzreservierungen.pop(box_id)
+        if not all((w, station) in self.abgeschlossene_montagen for w in box["saetze"].split(",")):
+            return
+        platz = self.platzreservierungen.pop(box_id, None)
         del self.boxen_an_station[box_id]
         self.protokoll("box_entnommen", box_id, zustand=f"station={station}")
-        self.uebergabeplaetze[station].release(platz)
+        if platz is not None:
+            self.uebergabeplaetze[station].release(platz)
 
     def entzug_anfordern(self, fz, zeitpunkt, dauer):
         if dauer <= 0:
@@ -264,16 +268,10 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
         m = Modell(
             env, regel, {"R24": "PICKSORT"}, boxen,
             fahrzeit_fn=lambda start, ziel: 0 if start == ziel else 10,
-            beladezeit=0, entladezeit=0, platzkapazitaeten={"RASS1": 2},
+            beladezeit=0, entladezeit=0,
         )
         env.process(m.werkstueck_ankunft("W1", "RASS1", 52, 5))
 
-        def testfreigabe():
-            # Fester Testzeitpunkt; die allgemeine Freigaberegel ist noch offen.
-            yield env.timeout(60)
-            m.leere_box_freigeben("L1")
-
-        env.process(testfreigabe())
     elif szenario in ("t4", "t7"):
         from .testdatensatz import KONKURRENZ, lade_testdatensatz
 

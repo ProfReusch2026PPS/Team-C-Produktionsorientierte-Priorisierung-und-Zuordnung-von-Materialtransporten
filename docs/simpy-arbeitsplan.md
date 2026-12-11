@@ -16,10 +16,10 @@ Die Meilensteine folgen der fachlichen Reihenfolge. Die Checklisten zeigen, welc
   - [x] Beide Referenzregeln im Konkurrenzfall ausgeführt. Die letzte Lieferung erreichte RASS2 bei 388 s. Beide Läufe endeten mit 0 offenen Lieferungen und bestanden die Transportprüfung. [FIFO-Protokoll](../ergebnisse/ereignisprotokoll_fifo_konkurrenz.csv) · [Protokoll gemeinsame Zuordnung](../ergebnisse/ereignisprotokoll_gesamt_konkurrenz.csv)
   - [x] T3 am 08.12.2026 mit FIFO bestanden. Bei 20 s wurde L1 vor der Ankunft von P1.1 an RASS1 gebucht. Die Montage begann bei 20 s und endete bei 156 s. Beide Startreihenfolgen der Prozesse ergaben denselben Ablauf. Die Einzelprüfung meldete 0 Verstöße. [T3-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t3.csv)
   - [x] T4 Fahrzeugbindung mit FIFO am 07.12.2026 geprüft. L1 und L2 waren bei 0 s bereit. R24 übernahm L2 bei 123 s unmittelbar nach der Freigabe aus L1. Bei 369 s waren beide Lieferungen abgeschlossen. Die Prüfung ergab 0 Verstöße. [T4-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t4.csv)
-  - [x] T5-Teiltest mit FIFO: Bei zwei belegten Plätzen blieb R24 von 50 bis zur vorgegebenen Freigabe bei 60 s gebunden. [T5-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t5.csv)
+  - [x] T5 mit FIFO: L3 wartet von 50 bis 57 s. Das letzte Montageende aus L1 gibt den Platz frei. [T5-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t5.csv)
   - [x] T6b mit FIFO: W1 verpasste RASS2 bei 30 s wegen des offenen Vorgängers. Nach Montageende an RASS1 bei 176 s startete die Montage an RASS2 bei 180 s. [T6b-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t6b.csv)
   - [x] T7 mit FIFO: Entzug von R24 bei 50 s angefordert. Nach Lieferung von L1 bei 123 s begann die Sperre. Erst nach der Rückkehr bei 183 s wurde L2 zugeordnet. P12 geprüft, 0 Verstöße. [T7-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t7.csv)
-  - [ ] Automatische Platzfreigabe in T5 abstimmen und prüfen, T6a mit unvollständigem Materialsatz testen und die produktionsorientierte Regel integrieren.
+  - [ ] T6a mit unvollständigem Materialsatz testen und die produktionsorientierte Regel integrieren.
 - [ ] **M5 · Versuchsläufe abschließen und Präsentation vorbereiten.** Basisfall, beide Stressfälle und Sensitivitätsanalyse sind ausgeführt, geprüft und ausgewertet. Eingaben, Parameter und Protokolle stehen Viola zur Prüfung und Orkun zur Auswertung zur Verfügung. Ein kurzer Ablauf für die Präsentation zeigt die Wirkung einer Zuordnung auf die Montage.
   - [x] Am 07.12.2026 mit Viola vereinbart. Moritz erstellt die Eingabedateien für den Basisfall und beide Stressfälle.
   - [ ] Basisfall mit gleichmäßigem Produktionsbedarf erstellen.
@@ -64,9 +64,9 @@ Die angegebenen Sekundenwerte dienen als Testeingaben. Für die Versuchsläufe w
 
 ### Abstimmung mit Viola am 08.12.2026
 
-T3 und T5 sind vereinbarte Modellannahmen bis zum Referenzpaket. Für T5 wird der Platz frei, sobald der letzte für die Box vorgesehene Materialsatz verbraucht ist. Die Abholung der Leerbox gehört zu Team A. Ein eigenes Ereignis `box_entnommen` ist für die satzbasierte Prüfung entbehrlich. Laut Viola wechselte die Box in drei beobachteten Fällen rund 5 s nach dem letzten Montageende den Platz. Daraus folgt weder eine feste Verzögerung noch eine gesicherte Grenze von einer vollen Box. Im Modell gelten weiterhin zwei Plätze je Station.
+T3 und T5 sind Modellannahmen bis zum Referenzpaket. Pro RASS stehen zwei Übergabeplätze zur Verfügung. Die Simulation bucht die Komponenten beim Montagestart. Nach dem letzten Montageende aus einer Box gibt sie den Platz mit `box_entnommen` frei (Variante B). Die drei beobachteten Platzwechsel rund 5–6 s nach Montageende begründen keine feste Zusatzzeit. Die Leerboxrückführung gehört zu Team A.
 
-Stand der Umsetzung: T3 ist mit FIFO geprüft. In T5 sind Fahrzeugbindung, Wartezeit und Kapazitätsgrenze mit vorgegebener Freigabe geprüft. Die automatische Freigabe ist offen. Der Simulator bucht Komponenten bisher beim Montagestart, die satzbasierte P5-Prüfung gibt den Platz erst beim letzten Montageende frei. Vor dem abschließenden T5-Nachweis den Freigabezeitpunkt in Simulation und Prüfung angleichen. Siehe [Prüfprogramm, Abschnitt 5](pruefprogramm.md).
+T3 und T5 sind mit FIFO geprüft. In T5 bleibt R24 während der Montage an L3 gebunden und übergibt die Box beim Freiwerden des Platzes. Siehe [Prüfprogramm, Abschnitt 5](pruefprogramm.md).
 
 ## Versuchsplan und Übergaben
 
