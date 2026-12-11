@@ -193,6 +193,9 @@ def pruefe_bericht(log, umlaufzeit=None, kapazitaet=KAPAZITAET, bedarf=BEDARF):
             entzogen.discard(i)
 
         elif ev == WERKSTUECK_ANKUNFT:
+            for st, werkstueck in laufend.items():
+                if werkstueck == i and st != r:
+                    fehler.append(f"P8: t={t:g} {i}: Ankunft an {r} während der Montage an {st}")
             k = (i, r)
             ankunft[k].add(t)
             if k in erwartet_zurueck:

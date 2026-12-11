@@ -118,6 +118,10 @@ class Modell:
                 self.protokoll("zuordnung", lf["id"], fz)
                 self.env.process(self.transport(fz, lf))
 
+    def station_belegt(self, station):
+        laufend = self.verbrauchte_saetze - self.abgeschlossene_montagen
+        return any(st == station for _, st in laufend)
+
     def planungszustand(self):
         bedarf = []
         for eintrag in self.produktionsbedarf:
@@ -129,8 +133,7 @@ class Modell:
                 **eintrag,
                 "material_fehlend": self.finde_materialbox(w, st) is None,
                 "vorgaenger_fertig": vorgaenger is None or (w, vorgaenger) in self.abgeschlossene_montagen,
-                "station_frei": not any(station == st for _, station in
-                                        self.verbrauchte_saetze - self.abgeschlossene_montagen),
+                "station_frei": not self.station_belegt(st),
             })
         return {"produktionsbedarf": bedarf}
 
@@ -153,6 +156,15 @@ class Modell:
             self.verbrauchte_saetze.add((werkstueck, station))
         return box_id
 
+    def werkstueck_durchlauf(self, werkstueck, route):
+        ankunft = route["RASS1"]["bedarf_ab"]
+        for station in ("RASS1", "RASS2", "RASS3"):
+            yield from self.werkstueck_ankunft(
+                werkstueck, station, ankunft, route[station]["montage_dauer"], umlaufdauer=150,
+            )
+            # W1: zwei Bandabschnitte über Messen bzw. Kamera, je 15 s angenommen.
+            ankunft = self.env.now + 2 * 15
+
     def werkstueck_ankunft(self, werkstueck, station, ankunftszeit, montage_dauer,
                            *, umlaufdauer=None):
         yield self.env.timeout(ankunftszeit - self.env.now)
@@ -163,6 +175,8 @@ class Modell:
             vorgaenger = VORGAENGER.get(station)
             if vorgaenger and (werkstueck, vorgaenger) not in self.abgeschlossene_montagen:
                 grund = "vorgaenger"
+            elif self.station_belegt(station):
+                grund = "station_belegt"
             else:
                 box_id = self.verbrauche_materialsatz(werkstueck, station)
                 if box_id is not None:
@@ -256,7 +270,19 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
     env = simpy.Environment()
     regel = REGELN[regelname]
 
-    if szenario == "konkurrenz":
+    if szenario == "basisfall":
+        from .testdatensatz import lade_testdatensatz
+
+        ordner = PROJEKT / "data" / "testdaten" / "basisfall"
+        fahrzeuge, fahrzeit_fn, lieferungen, bedarf = lade_testdatensatz(ordner)
+        m = Modell(env, regel, fahrzeuge, lieferungen, produktionsbedarf=bedarf,
+                   fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0)
+        routen = {}
+        for b in bedarf:
+            routen.setdefault(b["werkstueck"], {})[b["station"]] = b
+        for werkstueck, route in routen.items():
+            env.process(m.werkstueck_durchlauf(werkstueck, route))
+    elif szenario == "konkurrenz":
         from .testdatensatz import KONKURRENZ, lade_testdatensatz
 
         fahrzeuge, fahrzeit_fn, lieferungen, bedarf = lade_testdatensatz(KONKURRENZ)
@@ -352,7 +378,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "konkurrenz", "regelvergleich", "t1", "t2", "t3", "t4", "t5", "t6a", "t6b", "t7"], default="demo")
+    p.add_argument("--szenario", choices=["demo", "basisfall", "konkurrenz", "regelvergleich", "t1", "t2", "t3", "t4", "t5", "t6a", "t6b", "t7"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)
