@@ -110,8 +110,8 @@ Beide Referenzregeln entscheiden in allen drei Stufen gleich. In „hoch“ komm
 
 ## 7. Offene Punkte
 
-1. **Trennung Parameterwahl / abschließende Prüfung** (Abschnitt 4): von Viola bestätigt, Bestätigung durch Moritz und Orkun offen.
-2. **Wer die Eingangsdaten für Basisfall und Stressfälle anlegt** (Abschnitt 4): Frage an Moritz.
+1. **Trennung Parameterwahl / abschließende Prüfung** (Abschnitt 4): **Erledigt (09.12.2026).** Von Viola, Orkun ([`produktionsregel-orkun.md`](produktionsregel-orkun.md), „Vergleichsläufe und Eingabedateien“) und Moritz ([`simpy-arbeitsplan.md`](simpy-arbeitsplan.md), „Versuchsplan und Übergaben“) bestätigt.
+2. **Wer die Eingangsdaten für Basisfall und Stressfälle anlegt** (Abschnitt 4): **Erledigt (07.12.2026).** Moritz (README, „Offene Fragen zu Schnittstellen und Anlagenregeln“; [`produktionsregel-orkun.md`](produktionsregel-orkun.md), „Vergleichsläufe und Eingabedateien“).
 3. **Umlaufzeit, Weiterfahrtweg und Montageprioritäten** hängen am fehlenden **Referenzpaket** (Aufgabenstellung S. 4–5). Kommt es, ändert sich der konstante Wert `umlaufzeit_RASS2`, nicht die Fahrzeitszenarien.
 4. **Fahrzeiten messen:** Ein paar Stoppuhrmessungen PICKSORT → RASS im Labor würden die Annahme durch eine Beobachtung ersetzen und die Spanne eingrenzen.
 
