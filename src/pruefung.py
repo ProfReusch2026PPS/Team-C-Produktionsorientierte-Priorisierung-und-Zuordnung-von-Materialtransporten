@@ -29,7 +29,7 @@ Aufruf:  python -m src.pruefung [--protokoll pfad] [--umlaufzeit RASS2=195 ...] 
 """
 import argparse
 import csv
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from .db import PROJEKT
 
@@ -117,8 +117,13 @@ def pruefe_bericht(log, umlaufzeit=None, kapazitaet=KAPAZITAET, bedarf=BEDARF):
             return fertig[w].get(vor, float("inf")) <= t
         return True
 
+    unvollstaendige_saetze = set()
+
     def satz_da(w, st):
-        return (w, st) not in satz_genutzt and any(w in saetze.get(b, set()) for b in boxen.get(st, set()))
+        return (w, st) not in satz_genutzt and any(
+            w in saetze.get(b, set()) and (b, w) not in unvollstaendige_saetze
+            for b in boxen.get(st, set())
+        )
 
     for e in log:
         t, ev, i, r, z = float(e["zeit"]), e["ereignis"], e["id"], e.get("ressource", ""), zustand(e)
@@ -129,14 +134,20 @@ def pruefe_bericht(log, umlaufzeit=None, kapazitaet=KAPAZITAET, bedarf=BEDARF):
             if "saetze" in z:
                 saetze[i] = set(z["saetze"].split(","))
                 st = ziel[i]
-                plaetze = len(saetze[i]) * sum(bedarf.get(st, {}).values())
                 if st not in bedarf:
                     fehler.append(f"P6: t={t:g} {i}: Box für unbekannte Station {st}")
                 else:
+                    soll = Counter(bedarf[st])
+                    for w in saetze[i]:
+                        angabe = z.get(f"inhalt.{w}")
+                        ist = soll if angabe is None else Counter(filter(None, angabe.split(",")))
+                        if soll - ist:
+                            unvollstaendige_saetze.add((i, w))
+                        for pno, n in ist.items():
+                            zugang[i][pno] += n
+                    plaetze = sum(zugang[i].values())
                     if plaetze > BOXPLAETZE:
                         fehler.append(f"P6: t={t:g} {i}: {plaetze} Teile, Box hat nur {BOXPLAETZE} Plätze")
-                    for pno, n in bedarf[st].items():
-                        zugang[i][pno] += n * len(saetze[i])
 
         elif ev == ZUORDNUNG:
             zugeordnet[i].append(r)
@@ -231,6 +242,8 @@ def pruefe_bericht(log, umlaufzeit=None, kapazitaet=KAPAZITAET, bedarf=BEDARF):
                 fehler.append(f"P6: t={t:g} {i}: Montage an {r} ohne Box an der Station (box={box})")
             elif box in saetze and i not in saetze[box]:
                 fehler.append(f"P6: t={t:g} {i}: Box {box} enthält keinen Satz für {i}")
+            elif (box, i) in unvollstaendige_saetze:
+                fehler.append(f"P6: t={t:g} {i}: unvollständiger Materialsatz in Box {box}")
             if k in satz_genutzt:
                 fehler.append(f"P6: t={t:g} {i}: Satz an {r} bereits verbraucht (zweite Montage)")
             satz_genutzt.add(k)

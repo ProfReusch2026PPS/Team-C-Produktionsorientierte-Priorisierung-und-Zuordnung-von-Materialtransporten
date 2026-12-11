@@ -10,7 +10,7 @@ ALLE Zahlen in DEMO_* sind erfundene Platzhalter (Szenarioannahmen), keine MES-W
 
 Aufruf:  python -m src.simulation --regel fifo|gesamt|produktion
 """
-from collections import deque
+from collections import Counter, deque
 import argparse
 import csv
 
@@ -97,6 +97,8 @@ class Modell:
         zustand = f"ziel={lf['ziel']}"
         if lf.get("saetze"):
             zustand += f" saetze={lf['saetze']}"
+        for werkstueck, teile in lf.get("satzinhalt", {}).items():
+            zustand += f" inhalt.{werkstueck}={','.join(teile)}"
         self.protokoll("lieferbereit", lf["id"], zustand=zustand)
         self.anstossen()
 
@@ -123,7 +125,11 @@ class Modell:
                 continue
 
             werkstuecke = box.get("saetze", "").split(",")
-            if werkstueck in werkstuecke:
+            if werkstueck not in werkstuecke:
+                continue
+            soll = KOMPONENTEN_JE_SATZ[station]
+            ist = box.get("satzinhalt", {}).get(werkstueck, soll)
+            if not (Counter(soll) - Counter(ist)):
                 return box_id
 
         return None
@@ -245,6 +251,14 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
             env, regel, fahrzeuge, lieferungen,
             fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0,
         )
+    elif szenario == "t6a":
+        # Negativtest bis zur ersten Weiterfahrt: 814 fehlt im reservierten Satz.
+        box = {"id": "L1", "bereit": 0, "abholort": "PICKSORT", "ziel": "RASS1",
+               "saetze": "P1.1", "satzinhalt": {"P1.1": ["800"]}}
+        m = Modell(env, regel, {"R24": "PICKSORT"}, [box],
+                   fahrzeit_fn=lambda start, ziel: 0 if start == ziel else 15,
+                   beladezeit=0, entladezeit=0)
+        env.process(m.werkstueck_ankunft("P1.1", "RASS1", 20, 136))
     elif szenario == "t6b":
         # Vollstaendige Saetze an beiden Stationen; beim ersten RASS2-Besuch fehlt der Vorgaenger.
         boxen = [
@@ -316,7 +330,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t3", "t4", "t5", "t6b", "t7"], default="demo")
+    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t3", "t4", "t5", "t6a", "t6b", "t7"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)

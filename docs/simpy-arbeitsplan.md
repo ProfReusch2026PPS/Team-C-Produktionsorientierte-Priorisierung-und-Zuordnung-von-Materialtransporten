@@ -19,7 +19,8 @@ Die Meilensteine folgen der fachlichen Reihenfolge. Die Checklisten zeigen, welc
   - [x] T5 mit FIFO: L3 wartet von 50 bis 57 s. Das letzte Montageende aus L1 gibt den Platz frei. [T5-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t5.csv)
   - [x] T6b mit FIFO: W1 verpasste RASS2 bei 30 s wegen des offenen Vorgängers. Nach Montageende an RASS1 bei 176 s startete die Montage an RASS2 bei 180 s. [T6b-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t6b.csv)
   - [x] T7 mit FIFO: Entzug von R24 bei 50 s angefordert. Nach Lieferung von L1 bei 123 s begann die Sperre. Erst nach der Rückkehr bei 183 s wurde L2 zugeordnet. P12 geprüft, 0 Verstöße. [T7-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t7.csv)
-  - [ ] T6a mit unvollständigem Materialsatz testen und die produktionsorientierte Regel integrieren.
+  - [x] T6a mit FIFO: Bei 20 s fährt P1.1 weiter. In L1 liegt nur 800, die erforderliche 814 fehlt. Es wird kein Teil verbraucht. [T6a-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t6a.csv)
+  - [ ] Die produktionsorientierte Regel integrieren.
 - [ ] **M5 · Versuchsläufe abschließen und Präsentation vorbereiten.** Basisfall, beide Stressfälle und Sensitivitätsanalyse sind ausgeführt, geprüft und ausgewertet. Eingaben, Parameter und Protokolle stehen Viola zur Prüfung und Orkun zur Auswertung zur Verfügung. Ein kurzer Ablauf für die Präsentation zeigt die Wirkung einer Zuordnung auf die Montage.
   - [x] Am 07.12.2026 mit Viola vereinbart. Moritz erstellt die Eingabedateien für den Basisfall und beide Stressfälle.
   - [ ] Basisfall mit gleichmäßigem Produktionsbedarf erstellen.
