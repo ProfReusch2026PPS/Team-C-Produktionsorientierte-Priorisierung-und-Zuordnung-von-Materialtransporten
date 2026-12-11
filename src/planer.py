@@ -4,7 +4,14 @@ Jede Regel bekommt den zum Entscheidungszeitpunkt bekannten Zustand und gibt ein
 Liste von (fahrzeug_id, lieferung) zurück. Die Regeln kennen die Simulation nicht,
 sie sind also auch unabhängig davon aufrufbar und testbar.
 """
+from collections import Counter
 from itertools import permutations
+
+KOMPONENTEN_JE_SATZ = {
+    "RASS1": ("800", "814"),
+    "RASS2": ("813", "811"),
+    "RASS3": ("831",),
+}
 
 
 def leerfahrt(fz_pos, lieferung, fahrzeit):
@@ -46,17 +53,22 @@ def regel_gesamt(freie, offene, fahrzeit, jetzt, zustand=None, max_kandidaten=7)
     return beste
 
 
-def _saetze(lieferung):
+def vollstaendige_saetze(lieferung):
     """Werkstück-IDs, für die die Lieferung einen vollständigen Materialsatz trägt."""
     wert = lieferung.get("saetze", "")
     if isinstance(wert, str):
-        return {x.strip() for x in wert.split(",") if x.strip()}
-    return set(wert or [])
+        wert = [x.strip() for x in wert.split(",") if x.strip()]
+    saetze = set(wert or [])
+    for w, teile in lieferung.get("satzinhalt", {}).items():
+        soll = KOMPONENTEN_JE_SATZ[lieferung["ziel"]]
+        if Counter(soll) - Counter(teile):
+            saetze.discard(w)
+    return saetze
 
 
 def _naechster_bedarf(lieferung, produktionsbedarf):
     """Frühesten bekannten Materialbedarf ermitteln, den diese Lieferung decken kann."""
-    saetze = _saetze(lieferung)
+    saetze = vollstaendige_saetze(lieferung)
     passend = [
         b for b in produktionsbedarf
         if b.get("station") == lieferung.get("ziel")

@@ -1,0 +1,7 @@
+﻿id;produktionsauftrag;bereit;abholort;ziel;positionen;saetze;zweck;quelle
+L1;P1;0;PICKSORT;RASS1;6;P1.1,P1.2,P1.3;drei werkstückgebundene Sätze;Szenarioannahme Basisfall
+L2;P1;60;PICKSORT;RASS2;6;P1.1,P1.2,P1.3;drei werkstückgebundene Sätze;Szenarioannahme Basisfall
+L3;P1;120;PICKSORT;RASS3;3;P1.1,P1.2,P1.3;drei werkstückgebundene Sätze;Szenarioannahme Basisfall
+L4;P2;540;PICKSORT;RASS1;6;P2.1,P2.2,P2.3;drei werkstückgebundene Sätze;Szenarioannahme Basisfall
+L5;P2;600;PICKSORT;RASS2;6;P2.1,P2.2,P2.3;drei werkstückgebundene Sätze;Szenarioannahme Basisfall
+L6;P2;660;PICKSORT;RASS3;3;P2.1,P2.2,P2.3;drei werkstückgebundene Sätze;Szenarioannahme Basisfall
