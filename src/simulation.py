@@ -10,14 +10,14 @@ ALLE Zahlen in DEMO_* sind erfundene Platzhalter (Szenarioannahmen), keine MES-W
 
 Aufruf:  python -m src.simulation --regel fifo|gesamt|produktion
 """
-from collections import Counter, deque
+from collections import deque
 import argparse
 import csv
 
 import simpy
 
 from .db import PROJEKT
-from .planer import REGELN
+from .planer import KOMPONENTEN_JE_SATZ, REGELN, regel_produktion, vollstaendige_saetze
 
 # ---------- Demo-Eingangsdaten (Platzhalter!) ----------
 DEMO_FAHRZEUGE = {"R1": "Lager", "R2": "Lager"}
@@ -32,11 +32,7 @@ DEMO_LIEFERUNGEN = [
 ]
 BELADEN, ENTLADEN = 10, 10  # Sekunden, Platzhalter
 VORGAENGER = {"RASS2": "RASS1", "RASS3": "RASS2"}
-KOMPONENTEN_JE_SATZ = {
-    "RASS1": ("800", "814"),
-    "RASS2": ("813", "811"),
-    "RASS3": ("831",),
-}
+
 
 def fahrzeit(a, b):
     if a == b:
@@ -58,7 +54,8 @@ class Werkstueckbesuch(simpy.Event):
 class Modell:
     def __init__(self, env, regel, fahrzeuge, lieferungen, *,
                  fahrzeit_fn=fahrzeit, beladezeit=BELADEN, entladezeit=ENTLADEN,
-                 platzkapazitaeten=None):
+                 platzkapazitaeten=None, produktionsbedarf=()):
+        self.produktionsbedarf = list(produktionsbedarf)
         self.fahrzeit = fahrzeit_fn
         self.beladezeit = beladezeit
         self.entladezeit = entladezeit
@@ -110,11 +107,32 @@ class Modell:
             freie = [(f, self.pos[f]) for f in sorted(self.frei)]
             if not freie or not self.offene:
                 continue
-            for fz, lf in self.regel(freie, list(self.offene), self.fahrzeit, self.env.now):
+            argumente = (freie, list(self.offene), self.fahrzeit, self.env.now)
+            if self.regel is regel_produktion:
+                zuordnungen = self.regel(*argumente, zustand=self.planungszustand())
+            else:
+                zuordnungen = self.regel(*argumente)
+            for fz, lf in zuordnungen:
                 self.frei.discard(fz)
                 self.offene.remove(lf)
                 self.protokoll("zuordnung", lf["id"], fz)
                 self.env.process(self.transport(fz, lf))
+
+    def planungszustand(self):
+        bedarf = []
+        for eintrag in self.produktionsbedarf:
+            w, st = eintrag["werkstueck"], eintrag["station"]
+            if (w, st) in self.verbrauchte_saetze:
+                continue
+            vorgaenger = VORGAENGER.get(st)
+            bedarf.append({
+                **eintrag,
+                "material_fehlend": self.finde_materialbox(w, st) is None,
+                "vorgaenger_fertig": vorgaenger is None or (w, vorgaenger) in self.abgeschlossene_montagen,
+                "station_frei": not any(station == st for _, station in
+                                        self.verbrauchte_saetze - self.abgeschlossene_montagen),
+            })
+        return {"produktionsbedarf": bedarf}
 
     def finde_materialbox(self, werkstueck, station):
         if (werkstueck, station) in self.verbrauchte_saetze:
@@ -124,12 +142,7 @@ class Modell:
             if box["ziel"] != station:
                 continue
 
-            werkstuecke = box.get("saetze", "").split(",")
-            if werkstueck not in werkstuecke:
-                continue
-            soll = KOMPONENTEN_JE_SATZ[station]
-            ist = box.get("satzinhalt", {}).get(werkstueck, soll)
-            if not (Counter(soll) - Counter(ist)):
+            if werkstueck in vollstaendige_saetze(box):
                 return box_id
 
         return None
@@ -246,11 +259,20 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
     if szenario == "konkurrenz":
         from .testdatensatz import KONKURRENZ, lade_testdatensatz
 
-        fahrzeuge, fahrzeit_fn, lieferungen, _ = lade_testdatensatz(KONKURRENZ)
+        fahrzeuge, fahrzeit_fn, lieferungen, bedarf = lade_testdatensatz(KONKURRENZ)
         m = Modell(
-            env, regel, fahrzeuge, lieferungen,
+            env, regel, fahrzeuge, lieferungen, produktionsbedarf=bedarf,
             fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0,
         )
+    elif szenario == "regelvergleich":
+        # Identische Fahrzeiten, identischer Bedarf. Nur L2 hat den vollständigen Satz.
+        box = {"bereit": 0, "abholort": "PICKSORT", "ziel": "RASS1", "saetze": "W1"}
+        boxen = [dict(box, id="L1", satzinhalt={"W1": ["800"]}), dict(box, id="L2")]
+        bedarf = [{"werkstueck": "W1", "station": "RASS1", "bedarf_ab": 20}]
+        m = Modell(env, regel, {"R24": "PICKSORT"}, boxen, produktionsbedarf=bedarf,
+                   fahrzeit_fn=lambda start, ziel: 0 if start == ziel else 15,
+                   beladezeit=0, entladezeit=0)
+        env.process(m.werkstueck_ankunft("W1", "RASS1", 20, 136, umlaufdauer=150))
     elif szenario == "t6a":
         # Negativtest bis zur ersten Weiterfahrt: 814 fehlt im reservierten Satz.
         box = {"id": "L1", "bereit": 0, "abholort": "PICKSORT", "ziel": "RASS1",
@@ -330,7 +352,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "konkurrenz", "t1", "t2", "t3", "t4", "t5", "t6a", "t6b", "t7"], default="demo")
+    p.add_argument("--szenario", choices=["demo", "konkurrenz", "regelvergleich", "t1", "t2", "t3", "t4", "t5", "t6a", "t6b", "t7"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)
