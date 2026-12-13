@@ -305,7 +305,7 @@ class Modell:
         else:
             self.frei.add(fz)
 
-VERSUCHSFAELLE = ("basisfall", "stressfall_1")
+VERSUCHSFAELLE = ("basisfall", "stressfall_1", "stressfall_2")
 
 
 def simuliere(regelname, max_zeit=10_000, szenario="demo"):
@@ -319,6 +319,13 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
         fahrzeuge, fahrzeit_fn, lieferungen, bedarf = lade_testdatensatz(ordner)
         m = Modell(env, regel, fahrzeuge, lieferungen, produktionsbedarf=bedarf,
                    fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0)
+        if szenario == "stressfall_2":
+            with (ordner / "fahrzeugentzug.csv").open(encoding="utf-8-sig", newline="") as datei:
+                entzug, = csv.DictReader(datei, delimiter=";")
+            env.process(m.entzug_anfordern(
+                entzug["fahrzeug"], zeitpunkt=int(entzug["anforderung_s"]),
+                dauer=int(entzug["dauer_s"]),
+            ))
         routen = {}
         for b in bedarf:
             routen.setdefault(b["werkstueck"], {})[b["station"]] = b
