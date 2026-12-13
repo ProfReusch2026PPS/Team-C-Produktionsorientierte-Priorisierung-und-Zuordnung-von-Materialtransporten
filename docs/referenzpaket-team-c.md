@@ -1,16 +1,16 @@
-# Vorläufiges Referenzpaket für Team C
+# Finales Referenzpaket von Team C
 
-**Version 1.0 · 13.12.2026 · Modellstand [5d0cc14](https://github.com/ProfReusch2026PPS/Team-C-Produktionsorientierte-Priorisierung-und-Zuordnung-von-Materialtransporten/commit/5d0cc144e41e6685acbe839be9c519258675c094)**
+**Version 1.1 · 13.12.2026 · Final · Referenzstand des Basisfalls [5d0cc14](https://github.com/ProfReusch2026PPS/Team-C-Produktionsorientierte-Priorisierung-und-Zuordnung-von-Materialtransporten/commit/5d0cc144e41e6685acbe839be9c519258675c094)**
 
-Dieses Dokument legt die Arbeitsgrundlage für den Vergleich der Robotino-Zuordnungen fest. Das angekündigte Referenzpaket der Lehrenden steht dem Team nach aktuellem Kenntnisstand noch aus. Die hier gewählten Annahmen gelten für die Simulation. Die Bestätigung durch die Lehrenden steht aus.
+Team C legt mit diesem Dokument die verbindliche Modellgrundlage für den Vergleich der Robotino-Zuordnungen fest. Die Festlegungen A01 bis A13 gelten für den Basisfall, beide Stressfälle und die Sensitivitätsanalyse. Abweichende Testvorgaben sind jeweils ausgewiesen.
 
-Grundlage ist die Aufgabenstellung *Prüfungsprojekte: Operations Management in der IoT Factory* vom 30.10.2026, S. 1 und 4–7. **Vorgaben** folgen aus der Aufgabe. **Ableitungen** beruhen auf MES-Daten. **Annahmen** schließen dokumentierte Lücken. **Soll-Regeln** bezeichnen Festlegungen, deren Umsetzung oder Nachweis noch aussteht.
+Grundlage ist die Aufgabenstellung *Prüfungsprojekte: Operations Management in der IoT Factory* vom 30.10.2026, S. 1 und 4–7. **Vorgaben** folgen aus der Aufgabe. **Ableitungen** beruhen auf MES-Daten. **Annahmen** schließen dokumentierte Lücken.
 
 ## 1. Was Team C entscheidet
 
 Team C ordnet bereits kommissionierte, bereitstehende Lieferungen freien Robotinos zu. Produktionsfreigaben, Boxinhalte, Reservierungen, Liefermengen und Bereitstellungszeiten sind je Versuch fest. Begonnene Transporte bleiben gebunden. Die Regeln dürfen weder Aufträge umplanen noch Boxen neu zusammenstellen.
 
-**A01 – Modellgrenze.** Wir verwenden den Arbeitsplan WPNo 1000 mit PICKSORT und drei Montagestationen in der Reihenfolge RASS1 → RASS2 → RASS3. Damit können drei Stationen um zwei Fahrzeuge konkurrieren. Die genaue Stationszahl ist eine Annahme bis zur Bestätigung des Produktionsabschnitts. Die Betrachtung endet für ein Werkstück mit dem Montageende an RASS3. Navigation, Kollisionsvermeidung und Ladungsbergung liegen außerhalb der Aufgabe. Lade- und Parkvorgänge sowie Leerboxrückführung sind ausgeblendet. Dadurch kann das Modell die Fahrzeugverfügbarkeit überschätzen.
+**A01 – Modellgrenze.** Wir verwenden den Arbeitsplan WPNo 1000 mit PICKSORT und drei Montagestationen in der Reihenfolge RASS1 → RASS2 → RASS3. Damit können drei Stationen um zwei Fahrzeuge konkurrieren. Die Auswahl dieser drei Stationen ist eine Modellannahme. Die Betrachtung endet für ein Werkstück mit dem Montageende an RASS3. Navigation, Kollisionsvermeidung und Ladungsbergung liegen außerhalb der Aufgabe. Lade- und Parkvorgänge sowie Leerboxrückführung sind ausgeblendet. Dadurch kann das Modell die Fahrzeugverfügbarkeit überschätzen.
 
 ## 2. Ressourcen, Material und Zeiten
 
@@ -36,9 +36,9 @@ Quellen und Begründungen siehe [Parametertabelle](../ergebnisse/parametertabell
 
 **A08 – Weiterfahrt und Wiederkehr (W1–W3).** Bei fehlendem Vorgängerabschluss, belegter Station oder fehlendem vollständigem Satz protokolliert das Modell `bearbeitung_verpasst` und `weiterfahrt`. Bei mehreren Ursachen gilt diese Reihenfolge für den Hauptgrund. Ein Werkstück wartet nicht vor der Station. Der nächste Besuch derselben Station erfolgt nach 150 s, auch wenn Material zwischenzeitlich eintrifft. Dann werden alle Voraussetzungen erneut geprüft. Während einer Montage kann dasselbe Werkstück keine andere Station erreichen.
 
-Wir verwenden vorläufig den direkten Weg 10 → 11 mit zehn Abschnitten zu 15 s (W2a). Der alternative Weg 10 → 8 → 9 → 10 → 11 ergibt 13 Abschnitte und 195 s (W2b). Welche Route an Station 10 tatsächlich möglich ist, bleibt fachlich offen. Ein zusätzlicher Vergleich mit 195 s ist optional und separat von der Fahrzeitvariation auszuweisen. T2 verwendet absichtlich 20 s als isolierte Testvorgabe.
+Für die Simulation verwenden wir den direkten Weg 10 → 11 mit zehn Abschnitten zu 15 s (W2a). Der alternative Weg 10 → 8 → 9 → 10 → 11 ergibt 13 Abschnitte und 195 s (W2b). Welche Route an Station 10 tatsächlich möglich ist, bleibt fachlich offen. Ein zusätzlicher Vergleich mit 195 s ist optional und separat von der Fahrzeitvariation auszuweisen. T2 verwendet absichtlich 20 s als isolierte Testvorgabe.
 
-**A09 – Gleichzeitige Ereignisse.** Eine zum selben Zeitpunkt abgeschlossene Materialübergabe zählt für den Werkstückbesuch als rechtzeitig (T3). Pro RASS läuft höchstens eine Montage. Für konkurrierende Besuche gilt folgende **Modellannahme**, bis die Lehrenden die Montagepriorität vorgeben.
+**A09 – Gleichzeitige Ereignisse.** Eine zum selben Zeitpunkt abgeschlossene Materialübergabe zählt für den Werkstückbesuch als rechtzeitig (T3). Pro RASS läuft höchstens eine Montage. Für konkurrierende Besuche gilt folgende **Modellannahme**.
 
 1. Zunächst Montageenden, Platzfreigaben und mögliche Materialübergaben desselben Zeitpunkts verarbeiten.
 2. Unter den bearbeitbaren Werkstücken an derselben freien Station gewinnt der früheste ursprüngliche Bedarfstermin an dieser Station. Bei Gleichstand entscheidet die lexikografisch kleinere Werkstück-ID. Damit behält ein zurückkehrendes Werkstück seinen ursprünglichen Termin.
@@ -99,5 +99,3 @@ Der Aufruf erzeugt die Basisprotokolle erneut. Im Stand 5d0cc14 erreichen alle d
 | Stressfall 2 | Zeitweiser Fahrzeugentzug mit dokumentiertem Anforderungszeitpunkt, tatsächlichem Beginn und Ende. |
 | Fahrzeitsensitivität | RASS1/2/3 niedrig 96/103/110 s, Basis 123/132/141 s, hoch 161/172/184 s. Je Vergleich alle drei Regeln mit identischen Eingaben laufen lassen. [Herleitung](sensitivitaetsszenarien.md) |
 | Unabhängige Prüfung und Auswertung | Mengen, Kapazitäten, Vorgänger, Bindungen und Wiederkehr prüfen. Verpasste Gelegenheiten nach Ursache, Verzögerungen von Beginn und Abschluss, offene Arbeit, Leerfahrtdauer, Transportwartezeit und Fahrzeugbelegung auswerten. Materialbedingten Stationsstillstand separat belegen. [Prüfprogramm](pruefprogramm.md) |
-
-**Abgleich mit den Lehrenden:** Vorrangig Stationsumfang, Weg an Station 10, Umlaufzeit, Vorstau, Montagepriorität, Zahl gleichzeitig nutzbarer Boxplätze und Zwischenbearbeitungszeiten klären. Bei abweichenden Vorgaben die betroffenen A-Nummern, Quelle und Änderungsdatum festhalten. Modell, Prüfung und betroffene Vergleichsläufe gemeinsam aktualisieren. Änderungen der bestätigten Modellgrenze mit der Lehrperson abstimmen.
