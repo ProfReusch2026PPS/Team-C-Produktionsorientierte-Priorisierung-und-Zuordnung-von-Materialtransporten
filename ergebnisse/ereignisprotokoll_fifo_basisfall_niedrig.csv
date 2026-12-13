@@ -1,0 +1,133 @@
+﻿zeit;ereignis;id;ressource;zustand
+0;lieferbereit;L1;;ziel=RASS1 saetze=P1.1,P1.2,P1.3
+0;zuordnung;L1;R24;
+0;ankunft_abholort;L1;R24;pos=PICKSORT
+0;beladen;L1;R24;
+60;lieferbereit;L2;;ziel=RASS2 saetze=P1.1,P1.2,P1.3
+60;zuordnung;L2;R25;
+60;ankunft_abholort;L2;R25;pos=PICKSORT
+60;beladen;L2;R25;
+96;ankunft_ziel;L1;R24;pos=RASS1
+96;material_an_station;L1;R24;station=RASS1
+96;fahrzeug_frei;R24;R24;pos=RASS1
+120;lieferbereit;L3;;ziel=RASS3 saetze=P1.1,P1.2,P1.3
+120;zuordnung;L3;R24;
+163;ankunft_ziel;L2;R25;pos=RASS2
+163;material_an_station;L2;R25;station=RASS2
+163;fahrzeug_frei;R25;R25;pos=RASS2
+200;werkstueck_ankunft;P1.1;RASS1;
+200;montage_start;P1.1;RASS1;box=L1
+200;komponente_verbraucht;P1.1;RASS1;box=L1 pno=800
+200;komponente_verbraucht;P1.1;RASS1;box=L1 pno=814
+216;ankunft_abholort;L3;R24;pos=PICKSORT
+216;beladen;L3;R24;
+326;ankunft_ziel;L3;R24;pos=RASS3
+326;material_an_station;L3;R24;station=RASS3
+326;fahrzeug_frei;R24;R24;pos=RASS3
+336;montage_ende;P1.1;RASS1;
+366;werkstueck_ankunft;P1.1;RASS2;
+366;montage_start;P1.1;RASS2;box=L2
+366;komponente_verbraucht;P1.1;RASS2;box=L2 pno=813
+366;komponente_verbraucht;P1.1;RASS2;box=L2 pno=811
+380;werkstueck_ankunft;P1.2;RASS1;
+380;montage_start;P1.2;RASS1;box=L1
+380;komponente_verbraucht;P1.2;RASS1;box=L1 pno=800
+380;komponente_verbraucht;P1.2;RASS1;box=L1 pno=814
+487;montage_ende;P1.1;RASS2;
+516;montage_ende;P1.2;RASS1;
+517;werkstueck_ankunft;P1.1;RASS3;
+517;montage_start;P1.1;RASS3;box=L3
+517;komponente_verbraucht;P1.1;RASS3;box=L3 pno=831
+540;lieferbereit;L4;;ziel=RASS1 saetze=P2.1,P2.2,P2.3
+540;zuordnung;L4;R25;
+546;werkstueck_ankunft;P1.2;RASS2;
+546;montage_start;P1.2;RASS2;box=L2
+546;komponente_verbraucht;P1.2;RASS2;box=L2 pno=813
+546;komponente_verbraucht;P1.2;RASS2;box=L2 pno=811
+560;werkstueck_ankunft;P1.3;RASS1;
+560;montage_start;P1.3;RASS1;box=L1
+560;komponente_verbraucht;P1.3;RASS1;box=L1 pno=800
+560;komponente_verbraucht;P1.3;RASS1;box=L1 pno=814
+580;montage_ende;P1.1;RASS3;
+600;lieferbereit;L5;;ziel=RASS2 saetze=P2.1,P2.2,P2.3
+600;zuordnung;L5;R24;
+643;ankunft_abholort;L4;R25;pos=PICKSORT
+643;beladen;L4;R25;
+660;lieferbereit;L6;;ziel=RASS3 saetze=P2.1,P2.2,P2.3
+667;montage_ende;P1.2;RASS2;
+696;montage_ende;P1.3;RASS1;
+696;box_entnommen;L1;;station=RASS1
+697;werkstueck_ankunft;P1.2;RASS3;
+697;montage_start;P1.2;RASS3;box=L3
+697;komponente_verbraucht;P1.2;RASS3;box=L3 pno=831
+710;ankunft_abholort;L5;R24;pos=PICKSORT
+710;beladen;L5;R24;
+726;werkstueck_ankunft;P1.3;RASS2;
+726;montage_start;P1.3;RASS2;box=L2
+726;komponente_verbraucht;P1.3;RASS2;box=L2 pno=813
+726;komponente_verbraucht;P1.3;RASS2;box=L2 pno=811
+739;ankunft_ziel;L4;R25;pos=RASS1
+739;material_an_station;L4;R25;station=RASS1
+739;fahrzeug_frei;R25;R25;pos=RASS1
+739;zuordnung;L6;R25;
+740;werkstueck_ankunft;P2.1;RASS1;
+740;montage_start;P2.1;RASS1;box=L4
+740;komponente_verbraucht;P2.1;RASS1;box=L4 pno=800
+740;komponente_verbraucht;P2.1;RASS1;box=L4 pno=814
+760;montage_ende;P1.2;RASS3;
+813;ankunft_ziel;L5;R24;pos=RASS2
+813;material_an_station;L5;R24;station=RASS2
+813;fahrzeug_frei;R24;R24;pos=RASS2
+835;ankunft_abholort;L6;R25;pos=PICKSORT
+835;beladen;L6;R25;
+847;montage_ende;P1.3;RASS2;
+847;box_entnommen;L2;;station=RASS2
+876;montage_ende;P2.1;RASS1;
+877;werkstueck_ankunft;P1.3;RASS3;
+877;montage_start;P1.3;RASS3;box=L3
+877;komponente_verbraucht;P1.3;RASS3;box=L3 pno=831
+906;werkstueck_ankunft;P2.1;RASS2;
+906;montage_start;P2.1;RASS2;box=L5
+906;komponente_verbraucht;P2.1;RASS2;box=L5 pno=813
+906;komponente_verbraucht;P2.1;RASS2;box=L5 pno=811
+920;werkstueck_ankunft;P2.2;RASS1;
+920;montage_start;P2.2;RASS1;box=L4
+920;komponente_verbraucht;P2.2;RASS1;box=L4 pno=800
+920;komponente_verbraucht;P2.2;RASS1;box=L4 pno=814
+940;montage_ende;P1.3;RASS3;
+940;box_entnommen;L3;;station=RASS3
+945;ankunft_ziel;L6;R25;pos=RASS3
+945;material_an_station;L6;R25;station=RASS3
+945;fahrzeug_frei;R25;R25;pos=RASS3
+1027;montage_ende;P2.1;RASS2;
+1056;montage_ende;P2.2;RASS1;
+1057;werkstueck_ankunft;P2.1;RASS3;
+1057;montage_start;P2.1;RASS3;box=L6
+1057;komponente_verbraucht;P2.1;RASS3;box=L6 pno=831
+1086;werkstueck_ankunft;P2.2;RASS2;
+1086;montage_start;P2.2;RASS2;box=L5
+1086;komponente_verbraucht;P2.2;RASS2;box=L5 pno=813
+1086;komponente_verbraucht;P2.2;RASS2;box=L5 pno=811
+1100;werkstueck_ankunft;P2.3;RASS1;
+1100;montage_start;P2.3;RASS1;box=L4
+1100;komponente_verbraucht;P2.3;RASS1;box=L4 pno=800
+1100;komponente_verbraucht;P2.3;RASS1;box=L4 pno=814
+1120;montage_ende;P2.1;RASS3;
+1207;montage_ende;P2.2;RASS2;
+1236;montage_ende;P2.3;RASS1;
+1236;box_entnommen;L4;;station=RASS1
+1237;werkstueck_ankunft;P2.2;RASS3;
+1237;montage_start;P2.2;RASS3;box=L6
+1237;komponente_verbraucht;P2.2;RASS3;box=L6 pno=831
+1266;werkstueck_ankunft;P2.3;RASS2;
+1266;montage_start;P2.3;RASS2;box=L5
+1266;komponente_verbraucht;P2.3;RASS2;box=L5 pno=813
+1266;komponente_verbraucht;P2.3;RASS2;box=L5 pno=811
+1300;montage_ende;P2.2;RASS3;
+1387;montage_ende;P2.3;RASS2;
+1387;box_entnommen;L5;;station=RASS2
+1417;werkstueck_ankunft;P2.3;RASS3;
+1417;montage_start;P2.3;RASS3;box=L6
+1417;komponente_verbraucht;P2.3;RASS3;box=L6 pno=831
+1480;montage_ende;P2.3;RASS3;
+1480;box_entnommen;L6;;station=RASS3

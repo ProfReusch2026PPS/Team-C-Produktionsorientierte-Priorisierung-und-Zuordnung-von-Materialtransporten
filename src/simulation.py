@@ -308,15 +308,21 @@ class Modell:
 VERSUCHSFAELLE = ("basisfall", "stressfall_1", "stressfall_2")
 
 
-def simuliere(regelname, max_zeit=10_000, szenario="demo"):
+def simuliere(regelname, max_zeit=10_000, szenario="demo", *, fahrzeitstufe=None):
     env = simpy.Environment()
     regel = REGELN[regelname]
+
+    if fahrzeitstufe is not None and szenario not in VERSUCHSFAELLE:
+        raise ValueError("Fahrzeitstufen sind nur für die drei M5-Versuche vorgesehen")
 
     if szenario in VERSUCHSFAELLE:
         from .testdatensatz import lade_testdatensatz
 
         ordner = PROJEKT / "data" / "testdaten" / szenario
         fahrzeuge, fahrzeit_fn, lieferungen, bedarf = lade_testdatensatz(ordner)
+        if fahrzeitstufe is not None:
+            from .sensitivitaet import fahrzeit_fn as lade_fahrzeit
+            fahrzeit_fn = lade_fahrzeit(f"AP-fahrzeit-{fahrzeitstufe}")
         m = Modell(env, regel, fahrzeuge, lieferungen, produktionsbedarf=bedarf,
                    fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0)
         if szenario == "stressfall_2":
@@ -424,6 +430,14 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
     m.bericht = laufbericht(m, max_zeit, vollstaendiger_lauf=szenario in VERSUCHSFAELLE)
     return m
 
+
+def schreibe_protokoll(ziel, log):
+    with open(ziel, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=["zeit", "ereignis", "id", "ressource", "zustand"], delimiter=";")
+        w.writeheader()
+        w.writerows(log)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
@@ -436,10 +450,7 @@ def main():
     if args.szenario != "demo":
         dateiname = f"ereignisprotokoll_{args.regel}_{args.szenario}.csv"
     ziel = PROJEKT / "ergebnisse" / dateiname
-    with open(ziel, "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=["zeit", "ereignis", "id", "ressource", "zustand"], delimiter=";")
-        w.writeheader()
-        w.writerows(m.log)
+    schreibe_protokoll(ziel, m.log)
     for e in m.log:
         print(f"{e['zeit']:>6} s  {e['ereignis']:20s} {e['id']:4s} {e['ressource']:3s} {e['zustand']}")
     print(f"\nProtokoll: {ziel}")
