@@ -305,14 +305,17 @@ class Modell:
         else:
             self.frei.add(fz)
 
+VERSUCHSFAELLE = ("basisfall", "stressfall_1")
+
+
 def simuliere(regelname, max_zeit=10_000, szenario="demo"):
     env = simpy.Environment()
     regel = REGELN[regelname]
 
-    if szenario == "basisfall":
+    if szenario in VERSUCHSFAELLE:
         from .testdatensatz import lade_testdatensatz
 
-        ordner = PROJEKT / "data" / "testdaten" / "basisfall"
+        ordner = PROJEKT / "data" / "testdaten" / szenario
         fahrzeuge, fahrzeit_fn, lieferungen, bedarf = lade_testdatensatz(ordner)
         m = Modell(env, regel, fahrzeuge, lieferungen, produktionsbedarf=bedarf,
                    fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0)
@@ -411,13 +414,13 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
     else:
         raise ValueError(f"Unbekanntes Szenario: {szenario}")
 
-    m.bericht = laufbericht(m, max_zeit, vollstaendiger_lauf=szenario == "basisfall")
+    m.bericht = laufbericht(m, max_zeit, vollstaendiger_lauf=szenario in VERSUCHSFAELLE)
     return m
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "basisfall", "konkurrenz", "regelvergleich", "t1", "t2", "t3", "t4", "t5", "t6a", "t6b", "t7"], default="demo")
+    p.add_argument("--szenario", choices=["demo", *VERSUCHSFAELLE, "konkurrenz", "regelvergleich", "t1", "t2", "t3", "t4", "t5", "t6a", "t6b", "t7"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)
