@@ -17,6 +17,7 @@ import csv
 import simpy
 
 from .db import PROJEKT
+from .laufende import laufbericht
 from .planer import KOMPONENTEN_JE_SATZ, REGELN, regel_produktion, vollstaendige_saetze
 
 # ---------- Demo-Eingangsdaten (Platzhalter!) ----------
@@ -86,7 +87,8 @@ class Modell:
         self.abgeschlossene_montagen = set()
         self.log = []
         self.trigger = env.event()
-        for lf in lieferungen:
+        self.lieferungen = list(lieferungen)
+        for lf in self.lieferungen:
             env.process(self.lieferung_bereit(lf))
         env.process(self.dispatcher())
 
@@ -409,7 +411,7 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
     else:
         raise ValueError(f"Unbekanntes Szenario: {szenario}")
 
-    env.run(until=max_zeit)
+    m.bericht = laufbericht(m, max_zeit, vollstaendiger_lauf=szenario == "basisfall")
     return m
 
 def main():
@@ -430,7 +432,8 @@ def main():
         w.writerows(m.log)
     for e in m.log:
         print(f"{e['zeit']:>6} s  {e['ereignis']:20s} {e['id']:4s} {e['ressource']:3s} {e['zustand']}")
-    print(f"\nOffene Lieferungen am Ende: {len(m.offene)}  ->  Protokoll: {ziel}")
+    print(f"\nProtokoll: {ziel}")
+    print(m.bericht)
 
 
 if __name__ == "__main__":

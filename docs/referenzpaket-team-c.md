@@ -64,7 +64,7 @@ Der Planer unterstützt ein Zurückhalten für angekündigte Lieferungen innerha
 
 **A13 – Laufende.** Für die Auswertung endet der Produktionsauftrag mit der letzten erforderlichen Montage. Ein vollständiger Versuch verlangt zusätzlich alle Lieferungen übergeben, keine laufenden Transporte, Montagen oder Entzüge und keine ausstehende Wiederkehr. Die technische Obergrenze im aktuellen Simulator beträgt 10.000 s. Bei `env.run(until=10000)` werden reguläre Ereignisse genau an dieser Grenze nicht mehr verarbeitet. Die letzte tatsächliche Fertigstellung ist die Vergleichszeit.
 
-**Soll-Prüfung:** Bei Abbruch sind unvollständige Werkstücke je Station, wartende oder gebundene Transporte, Restbestände und gesperrte Ressourcen zu melden. Auch wiederholte Umläufe ohne Fortschritt sind zu kennzeichnen. Null offene Lieferungen allein belegen keinen vollständigen Lauf. Das automatische Erkennen eines Stillstands und die vollständige Abschlussprüfung gegen die Bedarfsliste stehen noch aus.
+Der [Laufbericht](../src/laufende.py) prüft den Basisfall gegen alle Soll-Montagen und Lieferungen. Leere Ereignisliste bei offener Arbeit bedeutet Stillstand. An der Zeitgrenze werden ausstehende Vorgänge getrennt ausgewiesen. Isolierte Modelltests gelten als Teilversuche. **Diagnoseannahme:** Drei aufeinanderfolgende verpasste Besuche desselben Werkstücks an derselben Station ohne Materialzugang, Montagestart oder Montageende im System markieren zwei erfolglose Umläufe. Die Warnung bleibt auch bei späterer Erholung sichtbar. Der Lauf kann bis zur Zeitgrenze fortgesetzt werden. [Tests](../src/test_laufende.py) mit `python -m unittest -v src.test_laufende`.
 
 ## 5. Eingaben und Nachweise
 
@@ -94,7 +94,7 @@ Der Aufruf erzeugt die Basisprotokolle erneut. Im Stand 5d0cc14 erreichen alle d
 
 | Gegenstand | Nachweis |
 |---|---|
-| Montagepriorität, Neuplanung und Laufende | A09 und A11 bei Änderungen erneut testen. A13 mit gezielten Testfällen prüfen. Anschließend den Basisfall erneut ausführen. |
+| Montagepriorität, Neuplanung und Laufende | A09, A11 und A13 bei Änderungen erneut testen. Die drei Basisläufe sind im A13-Test enthalten. |
 | Stressfall 1 | Mehr gleichzeitig bereitstehende Lieferungen als freie Fahrzeuge, mindestens zwei Zielstationen und unterschiedliche bevorstehende Bearbeitungsmöglichkeiten. |
 | Stressfall 2 | Zeitweiser Fahrzeugentzug mit dokumentiertem Anforderungszeitpunkt, tatsächlichem Beginn und Ende. |
 | Fahrzeitsensitivität | RASS1/2/3 niedrig 96/103/110 s, Basis 123/132/141 s, hoch 161/172/184 s. Je Vergleich alle drei Regeln mit identischen Eingaben laufen lassen. [Herleitung](sensitivitaetsszenarien.md) |
