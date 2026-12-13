@@ -56,6 +56,11 @@ class Modell:
                  fahrzeit_fn=fahrzeit, beladezeit=BELADEN, entladezeit=ENTLADEN,
                  platzkapazitaeten=None, produktionsbedarf=()):
         self.produktionsbedarf = list(produktionsbedarf)
+        self.bedarfstermine = {
+            (b["werkstueck"], b["station"]): b["bedarf_ab"]
+            for b in self.produktionsbedarf
+        }
+        self.besuche = {}
         self.fahrzeit = fahrzeit_fn
         self.beladezeit = beladezeit
         self.entladezeit = entladezeit
@@ -165,12 +170,31 @@ class Modell:
             # W1: zwei Bandabschnitte über Messen bzw. Kamera, je 15 s angenommen.
             ankunft = self.env.now + 2 * 15
 
+    def besuch_anmelden(self, station, termin, werkstueck):
+        # A09: Alle Ankünfte dieser Station bis nach den normalen Ereignissen sammeln.
+        if station not in self.besuche:
+            self.besuche[station] = []
+            sammelende = Werkstueckbesuch(self.env)
+            sammelende.callbacks.append(lambda event: self.besuche_freigeben(station))
+
+        freigabe = self.env.event()
+        self.besuche[station].append((termin, werkstueck, freigabe))
+        return freigabe
+
+    def besuche_freigeben(self, station):
+        besuche = self.besuche.pop(station)
+        # Erst die Prüfung des einzelnen Besuchs belegt den Platz für die Montage.
+        for _, _, freigabe in sorted(besuche, key=lambda besuch: besuch[:2]):
+            freigabe.succeed()
+
     def werkstueck_ankunft(self, werkstueck, station, ankunftszeit, montage_dauer,
                            *, umlaufdauer=None):
+        # Ohne Bedarfsliste gilt die erste Ankunft auch bei jeder Wiederkehr.
+        termin = self.bedarfstermine.get((werkstueck, station), ankunftszeit)
         yield self.env.timeout(ankunftszeit - self.env.now)
 
         while True:
-            yield Werkstueckbesuch(self.env)
+            yield self.besuch_anmelden(station, termin, werkstueck)
             self.protokoll("werkstueck_ankunft", werkstueck, station)
             vorgaenger = VORGAENGER.get(station)
             if vorgaenger and (werkstueck, vorgaenger) not in self.abgeschlossene_montagen:

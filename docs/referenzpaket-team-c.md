@@ -38,13 +38,13 @@ Quellen und Begründungen siehe [Parametertabelle](../ergebnisse/parametertabell
 
 Wir verwenden vorläufig den direkten Weg 10 → 11 mit zehn Abschnitten zu 15 s (W2a). Der alternative Weg 10 → 8 → 9 → 10 → 11 ergibt 13 Abschnitte und 195 s (W2b). Welche Route an Station 10 tatsächlich möglich ist, bleibt fachlich offen. Ein zusätzlicher Vergleich mit 195 s ist optional und separat von der Fahrzeitvariation auszuweisen. T2 verwendet absichtlich 20 s als isolierte Testvorgabe.
 
-**A09 – Gleichzeitige Ereignisse.** Eine zum selben Zeitpunkt abgeschlossene Materialübergabe zählt für den Werkstückbesuch als rechtzeitig (T3). Pro RASS läuft höchstens eine Montage. Für konkurrierende Besuche gilt folgende **Soll-Regel**, bis die Lehrenden die Montagepriorität vorgeben.
+**A09 – Gleichzeitige Ereignisse.** Eine zum selben Zeitpunkt abgeschlossene Materialübergabe zählt für den Werkstückbesuch als rechtzeitig (T3). Pro RASS läuft höchstens eine Montage. Für konkurrierende Besuche gilt folgende **Modellannahme**, bis die Lehrenden die Montagepriorität vorgeben.
 
 1. Zunächst Montageenden, Platzfreigaben und mögliche Materialübergaben desselben Zeitpunkts verarbeiten.
 2. Unter den bearbeitbaren Werkstücken an derselben freien Station gewinnt der früheste ursprüngliche Bedarfstermin an dieser Station. Bei Gleichstand entscheidet die lexikografisch kleinere Werkstück-ID. Damit behält ein zurückkehrendes Werkstück seinen ursprünglichen Termin.
 3. Übrige bearbeitbare Werkstücke fahren mit Grund `station_belegt` weiter. Bei bereits fehlenden Voraussetzungen ist die entsprechende Ursache zu protokollieren.
 
-Die Priorität gilt für alle Transportregeln gleich. Der Nachweis erfordert zwei gleichzeitig eintreffende Werkstücke und vertauschte Prozessreihenfolge. Der bisherige T3 prüft nur das Zusammentreffen von Material und Werkstück.
+Die Priorität gilt für alle Transportregeln gleich. Der [A09-Test](../src/test_montageprioritaet.py) prüft beide Prozessreihenfolgen, unterschiedliche und gleiche Bedarfstermine, Wiederkehr und fehlendes Material. Fehlt im isolierten Test ein Plantermin, zählt die erste Ankunft. Ausführen mit `python -m unittest -v src.test_montageprioritaet`. T3 prüft zusätzlich die zeitgleiche Übergabe.
 
 ## 4. Zuordnung, Neuplanung und Laufende
 
@@ -94,7 +94,7 @@ Der Aufruf erzeugt die Basisprotokolle erneut. Im Stand 5d0cc14 erreichen alle d
 
 | Gegenstand | Nachweis |
 |---|---|
-| Montagepriorität, Neuplanung und Laufende | A09, A11 und A13 mit gezielten Testfällen prüfen. Anschließend den Basisfall erneut ausführen. |
+| Montagepriorität, Neuplanung und Laufende | A09 bei Änderungen erneut testen. A11 und A13 mit gezielten Testfällen prüfen. Anschließend den Basisfall erneut ausführen. |
 | Stressfall 1 | Mehr gleichzeitig bereitstehende Lieferungen als freie Fahrzeuge, mindestens zwei Zielstationen und unterschiedliche bevorstehende Bearbeitungsmöglichkeiten. |
 | Stressfall 2 | Zeitweiser Fahrzeugentzug mit dokumentiertem Anforderungszeitpunkt, tatsächlichem Beginn und Ende. |
 | Fahrzeitsensitivität | RASS1/2/3 niedrig 96/103/110 s, Basis 123/132/141 s, hoch 161/172/184 s. Je Vergleich alle drei Regeln mit identischen Eingaben laufen lassen. [Herleitung](sensitivitaetsszenarien.md) |
