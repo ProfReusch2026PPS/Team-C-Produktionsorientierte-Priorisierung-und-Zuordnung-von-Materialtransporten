@@ -40,15 +40,18 @@ def fahrzeit(a, b):
     return DEMO_FAHRZEITEN.get((a, b), DEMO_FAHRZEITEN.get((b, a)))
 
 
-class Werkstueckbesuch(simpy.Event):
-    """Prueft den Bedarf nach allen normalen Transportereignissen derselben Sekunde."""
+class Ereignisphase(simpy.Event):
+    """Erst normale Ereignisse, dann Werkstückbesuche, zuletzt Neuplanung."""
 
-    def __init__(self, env):
+    BESUCH = simpy.events.NORMAL + 1
+    PLANUNG = BESUCH + 1
+
+    def __init__(self, env, prioritaet):
         super().__init__(env)
         # Wie bei SimPys Timeout ist das Ereignis beim Einplanen erfolgreich.
         self._ok = True
         self._value = None
-        env.schedule(self, priority=simpy.events.NORMAL + 1)
+        env.schedule(self, priority=prioritaet)
 
 
 class Modell:
@@ -60,6 +63,8 @@ class Modell:
             (b["werkstueck"], b["station"]): b["bedarf_ab"]
             for b in self.produktionsbedarf
         }
+        # A09 nutzt den ursprünglichen Termin, A11 die nächste bekannte Gelegenheit.
+        self.naechster_bedarf = self.bedarfstermine.copy()
         self.besuche = {}
         self.fahrzeit = fahrzeit_fn
         self.beladezeit = beladezeit
@@ -105,9 +110,10 @@ class Modell:
         self.anstossen()
 
     def dispatcher(self):
-        # Neuplanung bei Lieferbereitschaft und Fahrzeugfreigabe (über self.trigger)
         while True:
             yield self.trigger
+            # Bis zum Ende der Besuchsphase teilen sich alle Auslöser diesen Trigger.
+            yield Ereignisphase(self.env, Ereignisphase.PLANUNG)
             self.trigger = self.env.event()
             freie = [(f, self.pos[f]) for f in sorted(self.frei)]
             if not freie or not self.offene:
@@ -136,6 +142,7 @@ class Modell:
             vorgaenger = VORGAENGER.get(st)
             bedarf.append({
                 **eintrag,
+                "bedarf_ab": self.naechster_bedarf[w, st],
                 "material_fehlend": self.finde_materialbox(w, st) is None,
                 "vorgaenger_fertig": vorgaenger is None or (w, vorgaenger) in self.abgeschlossene_montagen,
                 "station_frei": not self.station_belegt(st),
@@ -174,7 +181,7 @@ class Modell:
         # A09: Alle Ankünfte dieser Station bis nach den normalen Ereignissen sammeln.
         if station not in self.besuche:
             self.besuche[station] = []
-            sammelende = Werkstueckbesuch(self.env)
+            sammelende = Ereignisphase(self.env, Ereignisphase.BESUCH)
             sammelende.callbacks.append(lambda event: self.besuche_freigeben(station))
 
         freigabe = self.env.event()
@@ -211,6 +218,9 @@ class Modell:
                            zustand=f"grund={grund}")
             self.protokoll("weiterfahrt", werkstueck, station)
 
+            if umlaufdauer is not None:
+                self.naechster_bedarf[werkstueck, station] = self.env.now + umlaufdauer
+            self.anstossen()
             if umlaufdauer is None:
                 return
             yield self.env.timeout(umlaufdauer)
@@ -222,10 +232,12 @@ class Modell:
                 zustand=f"box={box_id} pno={pno}",
             )
 
+        self.anstossen()
         yield self.env.timeout(montage_dauer)
         self.abgeschlossene_montagen.add((werkstueck, station))
         self.protokoll("montage_ende", werkstueck, station)
         self.leere_box_freigeben(box_id)
+        self.anstossen()
 
     def leere_box_freigeben(self, box_id):
         box = self.boxen_an_station[box_id]
@@ -246,6 +258,7 @@ class Modell:
         self.protokoll("entzug_angefordert", fz, fz, zustand=f"dauer={dauer}")
         if fz in self.frei:
             self.frei.remove(fz)
+            self.anstossen()
             yield from self.entzug_ausfuehren(fz)
 
     def entzug_ausfuehren(self, fz):
@@ -284,11 +297,11 @@ class Modell:
         self.protokoll("material_an_station", lf["id"], fz, zustand=f"station={lf['ziel']}")
 
         self.protokoll("fahrzeug_frei", fz, fz, zustand=f"pos={self.pos[fz]}")
+        self.anstossen()
         if self.entzugsdauern[fz]:
             yield from self.entzug_ausfuehren(fz)
         else:
             self.frei.add(fz)
-            self.anstossen()
 
 def simuliere(regelname, max_zeit=10_000, szenario="demo"):
     env = simpy.Environment()

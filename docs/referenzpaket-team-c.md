@@ -58,7 +58,7 @@ Die Priorität gilt für alle Transportregeln gleich. Der [A09-Test](../src/test
 
 Der Planer unterstützt ein Zurückhalten für angekündigte Lieferungen innerhalb von 30 s. Der aktuelle Dispatcher übergibt keine solchen Ankündigungen. Die Vergleichsläufe verwenden daher keine Vorschau auf künftig bereit werdende Boxen. [Planer](../src/planer.py) · [Regelbeschreibung](produktionsregel-orkun.md)
 
-**A11 – Neuplanung.** Bei Lieferbereitschaft, Fahrzeugfreigabe und Rückkehr eines entzogenen Fahrzeugs stößt das Modell die Zuordnung an. **Soll-Regel für den vollständigen Ablauf:** Auch Änderungen des entscheidungsrelevanten Produktionszustands lösen eine Prüfung aus, insbesondere Materialzugang, verpasste Bearbeitung mit neuer Wiederkehrzeit, Montagebeginn und Montageende. Ereignisse desselben Zeitpunkts werden vor der erneuten Zuordnung zusammengeführt. Bei freien Fahrzeugen und offenen Lieferungen wird mit aktuellem Zustand neu entschieden. Beauftragte Transporte bleiben gebunden. Der zusätzliche Auslöser bei reiner Bedarfsänderung ist noch umzusetzen und zu testen.
+**A11 – Neuplanung.** Lieferbereitschaft, Materialzugang, Fahrzeugfreigabe, Entzug und Rückkehr sowie Montagebeginn, Montageende und verpasste Bearbeitungen stoßen die Planung an. Der Dispatcher fasst Änderungen derselben Ereignisphase zusammen und entscheidet nach den Werkstückbesuchen, sofern freie Fahrzeuge und offene Lieferungen vorliegen. Bereits gebundene Transporte bleiben bestehen. Nach einer Weiterfahrt mit bekannter Umlaufzeit verwendet die Produktionsregel den nächsten Besuch als Bedarfstermin. Die ursprüngliche Priorität für A09 bleibt erhalten. [Tests](../src/test_neuplanung.py) mit `python -m unittest -v src.test_neuplanung`.
 
 **A12 – Fahrzeugentzug.** Der Entzug hat bei Freigabe Vorrang vor einer neuen Zuordnung. Ist das Fahrzeug gebunden, beginnt die gesamte Sperrdauer erst nach der Übergabe. Es kehrt an seiner letzten Position zurück. T7 prüft diese Reihenfolge. Anforderung, Fahrzeug und Dauer werden für Stressfall 2 vor allen drei Läufen identisch festgelegt.
 
@@ -94,7 +94,7 @@ Der Aufruf erzeugt die Basisprotokolle erneut. Im Stand 5d0cc14 erreichen alle d
 
 | Gegenstand | Nachweis |
 |---|---|
-| Montagepriorität, Neuplanung und Laufende | A09 bei Änderungen erneut testen. A11 und A13 mit gezielten Testfällen prüfen. Anschließend den Basisfall erneut ausführen. |
+| Montagepriorität, Neuplanung und Laufende | A09 und A11 bei Änderungen erneut testen. A13 mit gezielten Testfällen prüfen. Anschließend den Basisfall erneut ausführen. |
 | Stressfall 1 | Mehr gleichzeitig bereitstehende Lieferungen als freie Fahrzeuge, mindestens zwei Zielstationen und unterschiedliche bevorstehende Bearbeitungsmöglichkeiten. |
 | Stressfall 2 | Zeitweiser Fahrzeugentzug mit dokumentiertem Anforderungszeitpunkt, tatsächlichem Beginn und Ende. |
 | Fahrzeitsensitivität | RASS1/2/3 niedrig 96/103/110 s, Basis 123/132/141 s, hoch 161/172/184 s. Je Vergleich alle drei Regeln mit identischen Eingaben laufen lassen. [Herleitung](sensitivitaetsszenarien.md) |
