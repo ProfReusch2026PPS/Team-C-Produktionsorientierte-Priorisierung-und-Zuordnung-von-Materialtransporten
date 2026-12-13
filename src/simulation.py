@@ -17,6 +17,7 @@ import csv
 import simpy
 
 from .db import PROJEKT
+from .laufende import laufbericht
 from .planer import KOMPONENTEN_JE_SATZ, REGELN, regel_produktion, vollstaendige_saetze
 
 # ---------- Demo-Eingangsdaten (Platzhalter!) ----------
@@ -40,15 +41,18 @@ def fahrzeit(a, b):
     return DEMO_FAHRZEITEN.get((a, b), DEMO_FAHRZEITEN.get((b, a)))
 
 
-class Werkstueckbesuch(simpy.Event):
-    """Prueft den Bedarf nach allen normalen Transportereignissen derselben Sekunde."""
+class Ereignisphase(simpy.Event):
+    """Erst normale Ereignisse, dann Werkstückbesuche, zuletzt Neuplanung."""
 
-    def __init__(self, env):
+    BESUCH = simpy.events.NORMAL + 1
+    PLANUNG = BESUCH + 1
+
+    def __init__(self, env, prioritaet):
         super().__init__(env)
         # Wie bei SimPys Timeout ist das Ereignis beim Einplanen erfolgreich.
         self._ok = True
         self._value = None
-        env.schedule(self, priority=simpy.events.NORMAL + 1)
+        env.schedule(self, priority=prioritaet)
 
 
 class Modell:
@@ -56,6 +60,13 @@ class Modell:
                  fahrzeit_fn=fahrzeit, beladezeit=BELADEN, entladezeit=ENTLADEN,
                  platzkapazitaeten=None, produktionsbedarf=()):
         self.produktionsbedarf = list(produktionsbedarf)
+        self.bedarfstermine = {
+            (b["werkstueck"], b["station"]): b["bedarf_ab"]
+            for b in self.produktionsbedarf
+        }
+        # A09 nutzt den ursprünglichen Termin, A11 die nächste bekannte Gelegenheit.
+        self.naechster_bedarf = self.bedarfstermine.copy()
+        self.besuche = {}
         self.fahrzeit = fahrzeit_fn
         self.beladezeit = beladezeit
         self.entladezeit = entladezeit
@@ -76,7 +87,8 @@ class Modell:
         self.abgeschlossene_montagen = set()
         self.log = []
         self.trigger = env.event()
-        for lf in lieferungen:
+        self.lieferungen = list(lieferungen)
+        for lf in self.lieferungen:
             env.process(self.lieferung_bereit(lf))
         env.process(self.dispatcher())
 
@@ -100,9 +112,10 @@ class Modell:
         self.anstossen()
 
     def dispatcher(self):
-        # Neuplanung bei Lieferbereitschaft und Fahrzeugfreigabe (über self.trigger)
         while True:
             yield self.trigger
+            # Bis zum Ende der Besuchsphase teilen sich alle Auslöser diesen Trigger.
+            yield Ereignisphase(self.env, Ereignisphase.PLANUNG)
             self.trigger = self.env.event()
             freie = [(f, self.pos[f]) for f in sorted(self.frei)]
             if not freie or not self.offene:
@@ -131,6 +144,7 @@ class Modell:
             vorgaenger = VORGAENGER.get(st)
             bedarf.append({
                 **eintrag,
+                "bedarf_ab": self.naechster_bedarf[w, st],
                 "material_fehlend": self.finde_materialbox(w, st) is None,
                 "vorgaenger_fertig": vorgaenger is None or (w, vorgaenger) in self.abgeschlossene_montagen,
                 "station_frei": not self.station_belegt(st),
@@ -165,12 +179,31 @@ class Modell:
             # W1: zwei Bandabschnitte über Messen bzw. Kamera, je 15 s angenommen.
             ankunft = self.env.now + 2 * 15
 
+    def besuch_anmelden(self, station, termin, werkstueck):
+        # A09: Alle Ankünfte dieser Station bis nach den normalen Ereignissen sammeln.
+        if station not in self.besuche:
+            self.besuche[station] = []
+            sammelende = Ereignisphase(self.env, Ereignisphase.BESUCH)
+            sammelende.callbacks.append(lambda event: self.besuche_freigeben(station))
+
+        freigabe = self.env.event()
+        self.besuche[station].append((termin, werkstueck, freigabe))
+        return freigabe
+
+    def besuche_freigeben(self, station):
+        besuche = self.besuche.pop(station)
+        # Erst die Prüfung des einzelnen Besuchs belegt den Platz für die Montage.
+        for _, _, freigabe in sorted(besuche, key=lambda besuch: besuch[:2]):
+            freigabe.succeed()
+
     def werkstueck_ankunft(self, werkstueck, station, ankunftszeit, montage_dauer,
                            *, umlaufdauer=None):
+        # Ohne Bedarfsliste gilt die erste Ankunft auch bei jeder Wiederkehr.
+        termin = self.bedarfstermine.get((werkstueck, station), ankunftszeit)
         yield self.env.timeout(ankunftszeit - self.env.now)
 
         while True:
-            yield Werkstueckbesuch(self.env)
+            yield self.besuch_anmelden(station, termin, werkstueck)
             self.protokoll("werkstueck_ankunft", werkstueck, station)
             vorgaenger = VORGAENGER.get(station)
             if vorgaenger and (werkstueck, vorgaenger) not in self.abgeschlossene_montagen:
@@ -187,6 +220,9 @@ class Modell:
                            zustand=f"grund={grund}")
             self.protokoll("weiterfahrt", werkstueck, station)
 
+            if umlaufdauer is not None:
+                self.naechster_bedarf[werkstueck, station] = self.env.now + umlaufdauer
+            self.anstossen()
             if umlaufdauer is None:
                 return
             yield self.env.timeout(umlaufdauer)
@@ -198,10 +234,12 @@ class Modell:
                 zustand=f"box={box_id} pno={pno}",
             )
 
+        self.anstossen()
         yield self.env.timeout(montage_dauer)
         self.abgeschlossene_montagen.add((werkstueck, station))
         self.protokoll("montage_ende", werkstueck, station)
         self.leere_box_freigeben(box_id)
+        self.anstossen()
 
     def leere_box_freigeben(self, box_id):
         box = self.boxen_an_station[box_id]
@@ -222,6 +260,7 @@ class Modell:
         self.protokoll("entzug_angefordert", fz, fz, zustand=f"dauer={dauer}")
         if fz in self.frei:
             self.frei.remove(fz)
+            self.anstossen()
             yield from self.entzug_ausfuehren(fz)
 
     def entzug_ausfuehren(self, fz):
@@ -260,23 +299,39 @@ class Modell:
         self.protokoll("material_an_station", lf["id"], fz, zustand=f"station={lf['ziel']}")
 
         self.protokoll("fahrzeug_frei", fz, fz, zustand=f"pos={self.pos[fz]}")
+        self.anstossen()
         if self.entzugsdauern[fz]:
             yield from self.entzug_ausfuehren(fz)
         else:
             self.frei.add(fz)
-            self.anstossen()
 
-def simuliere(regelname, max_zeit=10_000, szenario="demo"):
+VERSUCHSFAELLE = ("basisfall", "stressfall_1", "stressfall_2")
+
+
+def simuliere(regelname, max_zeit=10_000, szenario="demo", *, fahrzeitstufe=None):
     env = simpy.Environment()
     regel = REGELN[regelname]
 
-    if szenario == "basisfall":
+    if fahrzeitstufe is not None and szenario not in VERSUCHSFAELLE:
+        raise ValueError("Fahrzeitstufen sind nur für die drei M5-Versuche vorgesehen")
+
+    if szenario in VERSUCHSFAELLE:
         from .testdatensatz import lade_testdatensatz
 
-        ordner = PROJEKT / "data" / "testdaten" / "basisfall"
+        ordner = PROJEKT / "data" / "testdaten" / szenario
         fahrzeuge, fahrzeit_fn, lieferungen, bedarf = lade_testdatensatz(ordner)
+        if fahrzeitstufe is not None:
+            from .sensitivitaet import fahrzeit_fn as lade_fahrzeit
+            fahrzeit_fn = lade_fahrzeit(f"AP-fahrzeit-{fahrzeitstufe}")
         m = Modell(env, regel, fahrzeuge, lieferungen, produktionsbedarf=bedarf,
                    fahrzeit_fn=fahrzeit_fn, beladezeit=0, entladezeit=0)
+        if szenario == "stressfall_2":
+            with (ordner / "fahrzeugentzug.csv").open(encoding="utf-8-sig", newline="") as datei:
+                entzug, = csv.DictReader(datei, delimiter=";")
+            env.process(m.entzug_anfordern(
+                entzug["fahrzeug"], zeitpunkt=int(entzug["anforderung_s"]),
+                dauer=int(entzug["dauer_s"]),
+            ))
         routen = {}
         for b in bedarf:
             routen.setdefault(b["werkstueck"], {})[b["station"]] = b
@@ -372,13 +427,21 @@ def simuliere(regelname, max_zeit=10_000, szenario="demo"):
     else:
         raise ValueError(f"Unbekanntes Szenario: {szenario}")
 
-    env.run(until=max_zeit)
+    m.bericht = laufbericht(m, max_zeit, vollstaendiger_lauf=szenario in VERSUCHSFAELLE)
     return m
+
+
+def schreibe_protokoll(ziel, log):
+    with open(ziel, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.DictWriter(f, fieldnames=["zeit", "ereignis", "id", "ressource", "zustand"], delimiter=";")
+        w.writeheader()
+        w.writerows(log)
+
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--regel", choices=REGELN, default="fifo")
-    p.add_argument("--szenario", choices=["demo", "basisfall", "konkurrenz", "regelvergleich", "t1", "t2", "t3", "t4", "t5", "t6a", "t6b", "t7"], default="demo")
+    p.add_argument("--szenario", choices=["demo", *VERSUCHSFAELLE, "konkurrenz", "regelvergleich", "t1", "t2", "t3", "t4", "t5", "t6a", "t6b", "t7"], default="demo")
     args = p.parse_args()
 
     m = simuliere(args.regel, szenario=args.szenario)
@@ -387,13 +450,11 @@ def main():
     if args.szenario != "demo":
         dateiname = f"ereignisprotokoll_{args.regel}_{args.szenario}.csv"
     ziel = PROJEKT / "ergebnisse" / dateiname
-    with open(ziel, "w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=["zeit", "ereignis", "id", "ressource", "zustand"], delimiter=";")
-        w.writeheader()
-        w.writerows(m.log)
+    schreibe_protokoll(ziel, m.log)
     for e in m.log:
         print(f"{e['zeit']:>6} s  {e['ereignis']:20s} {e['id']:4s} {e['ressource']:3s} {e['zustand']}")
-    print(f"\nOffene Lieferungen am Ende: {len(m.offene)}  ->  Protokoll: {ziel}")
+    print(f"\nProtokoll: {ziel}")
+    print(m.bericht)
 
 
 if __name__ == "__main__":
