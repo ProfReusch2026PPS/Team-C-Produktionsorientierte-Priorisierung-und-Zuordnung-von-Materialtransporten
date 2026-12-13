@@ -1,10 +1,40 @@
 ﻿datei;regel;szenario;hinweis_name;status;ereignisse;umlaufzeiten;sonderparameter;p5_modus;anzahl_verstoesse;verstoesse;nicht_pruefbar;offen
+ergebnisse/ereignisprotokoll_fifo_basisfall.csv;fifo;basisfall;;ok;141;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_fifo_basisfall_hoch.csv;fifo;basisfall_hoch;;ok;150;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_fifo_basisfall_niedrig.csv;fifo;basisfall_niedrig;;ok;132;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
 ergebnisse/ereignisprotokoll_fifo_konkurrenz.csv;fifo;konkurrenz;;ok;28;RASS1=150 RASS2=150 RASS3=150;;bedingt;0;;P6 | P7 | P8 | P9 | P10 | P12 | P5 (bedingt: weder box_entnommen noch Satzangabe für alle Boxen, Plätze werden nie frei);
+ergebnisse/ereignisprotokoll_fifo_regelvergleich.csv;fifo;regelvergleich;;ok;23;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;Box L1: Restmaterial {'800': 1} (Zugang = Verbrauch + Rest)
+ergebnisse/ereignisprotokoll_fifo_stressfall_1.csv;fifo;stressfall_1;;ok;132;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_fifo_stressfall_1_hoch.csv;fifo;stressfall_1_hoch;;ok;150;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_fifo_stressfall_1_niedrig.csv;fifo;stressfall_1_niedrig;;ok;132;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_fifo_stressfall_2.csv;fifo;stressfall_2;;ok;153;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;;
+ergebnisse/ereignisprotokoll_fifo_stressfall_2_hoch.csv;fifo;stressfall_2_hoch;;ok;162;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;;
+ergebnisse/ereignisprotokoll_fifo_stressfall_2_niedrig.csv;fifo;stressfall_2_niedrig;;ok;144;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;;
 ergebnisse/ereignisprotokoll_fifo_t1.csv;fifo;t1;;ok;12;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P12;Box L1: Restmaterial {'800': 2, '814': 2} (Zugang = Verbrauch + Rest)
 ergebnisse/ereignisprotokoll_fifo_t2.csv;fifo;t2;;ok;15;RASS1=20 RASS2=150 RASS3=150;umlaufzeit_RASS1=20 (Zeile 2);saetze;0;;P12;Box L1: Restmaterial {'800': 2, '814': 2} (Zugang = Verbrauch + Rest)
 ergebnisse/ereignisprotokoll_fifo_t3.csv;fifo;t3;;ok;12;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P12;Box L1: Restmaterial {'800': 2, '814': 2} (Zugang = Verbrauch + Rest)
 ergebnisse/ereignisprotokoll_fifo_t4.csv;fifo;t4;;ok;14;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P6 | P7 | P8 | P9 | P10 | P12;Box L1: Restmaterial {'800': 3, '814': 3} (Zugang = Verbrauch + Rest) | Box L2: Restmaterial {'800': 3, '814': 3} (Zugang = Verbrauch + Rest)
 ergebnisse/ereignisprotokoll_fifo_t5.csv;fifo;t5;;ok;28;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;Box L2: Restmaterial {'800': 1, '814': 1} (Zugang = Verbrauch + Rest) | Box L3: Restmaterial {'800': 1, '814': 1} (Zugang = Verbrauch + Rest)
-ergebnisse/ereignisprotokoll_fifo_t6b.csv;fifo;t6b;;ok;27;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P12;
+ergebnisse/ereignisprotokoll_fifo_t6a.csv;fifo;t6a;;ok;10;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P6 | P7 | P8 | P9 | P12;Werkstück P1.1 nach Weiterfahrt an RASS1 nicht zurückgekehrt (erwartet 170 s) | Box L1: Restmaterial {'800': 1} (Zugang = Verbrauch + Rest)
+ergebnisse/ereignisprotokoll_fifo_t6b.csv;fifo;t6b;;ok;29;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
 ergebnisse/ereignisprotokoll_fifo_t7.csv;fifo;t7;;ok;17;RASS1=150 RASS2=150 RASS3=150;;saetze;0;;P6 | P7 | P8 | P9 | P10;Box L1: Restmaterial {'800': 3, '814': 3} (Zugang = Verbrauch + Rest) | Box L2: Restmaterial {'800': 3, '814': 3} (Zugang = Verbrauch + Rest)
+ergebnisse/ereignisprotokoll_gesamt_basisfall.csv;gesamt;basisfall;;ok;141;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_gesamt_basisfall_hoch.csv;gesamt;basisfall_hoch;;ok;150;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_gesamt_basisfall_niedrig.csv;gesamt;basisfall_niedrig;;ok;132;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
 ergebnisse/ereignisprotokoll_gesamt_konkurrenz.csv;gesamt;konkurrenz;;ok;28;RASS1=150 RASS2=150 RASS3=150;;bedingt;0;;P6 | P7 | P8 | P9 | P10 | P12 | P5 (bedingt: weder box_entnommen noch Satzangabe für alle Boxen, Plätze werden nie frei);
+ergebnisse/ereignisprotokoll_gesamt_stressfall_1.csv;gesamt;stressfall_1;;ok;150;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_gesamt_stressfall_1_hoch.csv;gesamt;stressfall_1_hoch;;ok;150;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_gesamt_stressfall_1_niedrig.csv;gesamt;stressfall_1_niedrig;;ok;150;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_gesamt_stressfall_2.csv;gesamt;stressfall_2;;ok;153;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;;
+ergebnisse/ereignisprotokoll_gesamt_stressfall_2_hoch.csv;gesamt;stressfall_2_hoch;;ok;162;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;;
+ergebnisse/ereignisprotokoll_gesamt_stressfall_2_niedrig.csv;gesamt;stressfall_2_niedrig;;ok;144;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;;
+ergebnisse/ereignisprotokoll_produktion_basisfall.csv;produktion;basisfall;;ok;141;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_produktion_basisfall_hoch.csv;produktion;basisfall_hoch;;ok;150;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_produktion_basisfall_niedrig.csv;produktion;basisfall_niedrig;;ok;132;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_produktion_regelvergleich.csv;produktion;regelvergleich;;ok;20;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;Box L1: Restmaterial {'800': 1} (Zugang = Verbrauch + Rest)
+ergebnisse/ereignisprotokoll_produktion_stressfall_1.csv;produktion;stressfall_1;;ok;150;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_produktion_stressfall_1_hoch.csv;produktion;stressfall_1_hoch;;ok;168;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_produktion_stressfall_1_niedrig.csv;produktion;stressfall_1_niedrig;;ok;150;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;P12;
+ergebnisse/ereignisprotokoll_produktion_stressfall_2.csv;produktion;stressfall_2;;ok;153;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;;
+ergebnisse/ereignisprotokoll_produktion_stressfall_2_hoch.csv;produktion;stressfall_2_hoch;;ok;162;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;;
+ergebnisse/ereignisprotokoll_produktion_stressfall_2_niedrig.csv;produktion;stressfall_2_niedrig;;ok;144;RASS1=150 RASS2=150 RASS3=150;;box_entnommen;0;;;
