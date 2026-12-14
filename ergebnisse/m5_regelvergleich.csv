@@ -1,0 +1,10 @@
+szenario;regel;montageverzoegerung_summe_s;verpasst_material;verpasst_station_belegt;leerfahrt_summe_s;dispositionswartezeit_summe_s;uebergabewartezeit_summe_s;fahrzeugauslastung_prozent;letztes_montageende_s;montagen
+basisfall;fifo;1179;1;2;519;138;0;40,2;1630;18
+basisfall;gesamt;1179;1;2;519;138;0;40,2;1630;18
+basisfall;produktion;1179;1;2;519;138;0;40,2;1630;18
+stressfall_1;fifo;0;0;0;519;132;0;44,3;1480;18
+stressfall_1;gesamt;1458;1;5;519;141;0;40,2;1630;18
+stressfall_1;produktion;1458;1;5;519;123;0;40,2;1630;18
+stressfall_2;fifo;1629;2;4;519;465;0;36,8;1780;18
+stressfall_2;gesamt;1629;2;4;519;465;0;36,8;1780;18
+stressfall_2;produktion;1629;2;4;519;465;0;36,8;1780;18
