@@ -20,6 +20,10 @@ Außerdem liegen vor: Boxinhalt, Verbrauch und Testannahmen zur Wiederkehr ([`do
 
 Orkuns FIFO-Übergabeschnittstelle und R1/R2-Prüffall liegen in `src/fifo_orkun.py`. Die produktionsorientierte Regel `regel_produktion` ist in `src/planer.py` umgesetzt; `src/produktion_orkun.py` prüft die Produktionspriorität und das bewusste Zurückhalten eines Fahrzeugs. Erwartete Zustandsdaten, Neuplanungsereignisse, Zielhierarchie, Aging und die Entscheidung zum Rückhaltehorizont sind in [`docs/produktionsregel-orkun.md`](docs/produktionsregel-orkun.md) dokumentiert. Die Regelparameter werden am Konkurrenzfall festgelegt; die abschließende Bewertung erfolgt anschließend auf getrennten Basis- und Stressfällen.
 
+### Arbeitspaket B – M5-Auswertung Stand 14.12.2026
+
+Die drei Transportregeln sind für Basisfall, Stressfall 1 und Stressfall 2 anhand der vorhandenen, unabhängig geprüften Ereignisprotokolle vergleichend ausgewertet. Die reproduzierbare Kennzahlenauswertung liegt in `src/auswertung_orkun.py`, die Ergebnistabelle in `ergebnisse/m5_regelvergleich.csv` und Bewertung, Handlungsempfehlung sowie die vollständige Enumeration des Entscheidungspunkts t=180 s aus Stressfall 1 in [`docs/m5-auswertung-orkun.md`](docs/m5-auswertung-orkun.md).
+
 ### Arbeitspaket C – Stand 14.12.2026
 
 Moritz hat FIFO, Gesamtregel und Produktionsregel in SimPy integriert. R24 und R25 versorgen RASS1 bis RASS3. Im Basisfall und in beiden Stressfällen schlossen alle 27 Läufe mit jeweils 18 Montagen ab. Die [Sammelprüfung](ergebnisse/pruefbericht_alle.md) meldete bei 39 Protokollen keine Verstöße. Viola bestätigte die Mengen und die ausgewiesenen Kennzahlen in ihrer [Gegenprüfung](docs/gegenpruefung-m5.md). Orkuns vergleichende Kennzahlenauswertung steht noch aus.
@@ -136,7 +140,7 @@ Die Prüfung wird bereits beim Aufbau der Referenzsimulation mitentwickelt.
 
 - [x] Basisfall, zwei Stressfälle und Sensitivitätsanalyse im Entwurf festlegen.
 - [x] Materialbedingt verpasste Bearbeitungsmöglichkeiten als Hauptkennzahl festlegen.
-- [ ] Kennzahlen und Bezugspunkte festlegen, insbesondere die Vergleichsbasis für Verzögerungen von Montagebeginn und -abschluss.
+- [x] Kennzahlen und Bezugspunkte festlegen, insbesondere die Vergleichsbasis für Verzögerungen von Montagebeginn und -abschluss (`docs/m5-auswertung-orkun.md`).
 - [x] Basisfall mit gleichmäßigem Produktionsbedarf durchführen. [Eingabedaten](data/testdaten/basisfall) und [Ergebnisse](ergebnisse/fahrzeitvergleich.csv) liegen vor.
 - [x] Stressfall 1 mit konkurrierenden Stationen durchführen. Bei 180 s stehen drei Lieferungen für zwei Fahrzeuge bereit. [Zuordnungen und Folgen](docs/gegenpruefung-m5.md)
 - [x] Stressfall 2 mit zeitweiligem Fahrzeugentzug durchführen. Bei Basisfahrzeiten wird R24 bei 180 s angefordert und bleibt nach Abschluss des Transports von 387 bis 927 s gesperrt. [Gegenprüfung](docs/gegenpruefung-m5.md)
@@ -144,7 +148,7 @@ Die Prüfung wird bereits beim Aufbau der Referenzsimulation mitentwickelt.
 - [x] Hauptvergleich mit festen Dauern durchführen. Die neun [Hauptläufe](docs/m5-uebergabe.md) kombinieren drei Szenarien mit drei Regeln bei Basisfahrzeiten.
 - [x] Einfluss der Fahrdauern untersuchen. Zu den neun Hauptläufen kommen 18 Varianten mit niedrigen und hohen Fahrzeiten. [Herleitung](docs/sensitivitaetsszenarien.md) · [Ergebnisse](ergebnisse/fahrzeitvergleich.csv)
 - [ ] Parameterwahl und abschließende Prüfung auf getrennten Szenarien durchführen.
-- [ ] Verpasste Bearbeitungsmöglichkeiten, Montageverzögerungen, erledigte/offene Montagevorgänge, Leerfahrtdauer, Transportwartezeiten und Fahrzeugbelegung auswerten.
+- [x] Verpasste Bearbeitungsmöglichkeiten, Montageverzögerungen, erledigte/offene Montagevorgänge, Leerfahrtdauer, Transportwartezeiten und Fahrzeugbelegung auswerten (`src/auswertung_orkun.py`, `docs/m5-auswertung-orkun.md`).
 - [ ] Tatsächliche materialbedingte Stationsstillstände separat erfassen und Verzögerungsursachen begründen.
 - [ ] Offene Arbeit und Zustände am Laufende sowie Stillstände ohne Fortschritt berichten. *Stand 09.12.2026:* Die Prüfung meldet offene Einheiten je Protokoll ([`ergebnisse/pruefbericht_alle.md`](ergebnisse/pruefbericht_alle.md)); für die Versuchsläufe und für Stillstände ohne Fortschritt fehlt das noch.
 
