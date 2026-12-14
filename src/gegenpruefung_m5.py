@@ -23,8 +23,10 @@ Je Lauf (Zeile in ergebnisse/fahrzeitvergleich.csv) wird geprüft:
 Ausgabe: ergebnisse/gegenpruefung_m5.csv (Semikolon, UTF-8 mit BOM, eine Zeile je Lauf).
 Erläuterung und Befunde: docs/gegenpruefung-m5.md.
 
-Aufruf:  python -m src.gegenpruefung_m5
-Rückgabewert: 0 = alle Läufe ohne Abweichung, 1 = mindestens eine Abweichung.
+Aufruf:  python -m src.gegenpruefung_m5               27 Läufe prüfen, CSV schreiben
+         python -m src.gegenpruefung_m5 --selbsttest   eingebaute Fehler in einer Kopie von
+                                                       Stressfall 2 (FIFO, Basis) müssen erkannt werden
+Rückgabewert: 0 = alle Läufe ohne Abweichung bzw. Selbsttest bestanden, 1 = sonst.
 """
 import csv
 import sys
@@ -85,9 +87,10 @@ def fahrzeit(fz, von, nach):
     return None
 
 
-def pruefe_lauf(zeile, fz):
+def pruefe_lauf(zeile, fz, log=None):
+    """Prüft einen Lauf. log: Ereignisliste (nur für den Selbsttest), sonst wird das Protokoll gelesen."""
     sz, regel, stufe = zeile["szenario"], zeile["regel"], zeile["fahrzeitstufe"]
-    log = lies(ERG / zeile["protokoll"])
+    log = lies(ERG / zeile["protokoll"]) if log is None else [dict(e) for e in log]
     log.sort(key=lambda e: float(e["zeit"]))          # stabil: Protokollreihenfolge bei gleicher Zeit
     lieferungen = {z["id"]: z for z in lies(DATEN / sz / "lieferungen.csv")}
     bedarf = {(z["werkstueck"], z["station"]): float(z["montage_dauer"])
@@ -188,7 +191,9 @@ def pruefe_lauf(zeile, fz):
         if e["ereignis"] == "zuordnung":
             lid, fzg = e["id"], e["ressource"]
             ab = ev[("ankunft_abholort", lid)]
-            if ab:
+            if not ab:
+                fahrt_abw.append(f"Leerfahrt {lid}/{fzg}: kein ankunft_abholort")
+            else:
                 soll = fahrzeit(fz, pos.get(fzg), lieferungen[lid]["abholort"])
                 ist = t(ab[0]) - t(e)
                 if soll is None or abs(ist - soll) > 1e-9:
@@ -196,7 +201,9 @@ def pruefe_lauf(zeile, fz):
         elif e["ereignis"] == "beladen":
             lid = e["id"]
             az = ev[("ankunft_ziel", lid)]
-            if az:
+            if not az:
+                fahrt_abw.append(f"Lastfahrt {lid}: kein ankunft_ziel")
+            else:
                 soll = fahrzeit(fz, lieferungen[lid]["abholort"], lieferungen[lid]["ziel"])
                 ist = t(az[0]) - t(e)
                 if soll is None or abs(ist - soll) > 1e-9:
@@ -305,7 +312,63 @@ def pruefe_lauf(zeile, fz):
     return r
 
 
+def selbsttest():
+    """Baut Fehler in eine Kopie von Stressfall 2 (FIFO, Basis) ein; jeder muss als Abweichung erscheinen.
+
+    Die Fehler werden nur im Speicher eingebaut, die Protokolldatei bleibt unverändert."""
+    zeile = next(z for z in lies(VERGLEICH) if z["protokoll"] == "ereignisprotokoll_fifo_stressfall_2.csv")
+    fz = fahrzeiten_je_stufe()[zeile["fahrzeitstufe"]]
+    basis = lies(ERG / zeile["protokoll"])
+
+    def ohne(ereignis, id_=None, ressource=None):
+        """Protokoll ohne das erste passende Ereignis."""
+        for n, e in enumerate(basis):
+            if e["ereignis"] == ereignis and (id_ is None or e["id"] == id_) and (ressource is None or e["ressource"] == ressource):
+                return basis[:n] + basis[n + 1:]
+        raise ValueError(f"{ereignis} {id_} nicht im Protokoll")
+
+    def geaendert(ereignis, id_, **neu):
+        log = [dict(e) for e in basis]
+        e = next(e for e in log if e["ereignis"] == ereignis and e["id"] == id_)
+        e.update({k: (f"{v:g}" if isinstance(v, float) else v) for k, v in neu.items()})
+        return log
+
+    t = lambda ereignis, id_: float(next(e for e in basis if e["ereignis"] == ereignis and e["id"] == id_)["zeit"])
+    doppelt = next(e for e in basis if e["ereignis"] == "material_an_station")
+    faelle = {
+        "unverändert": (basis, None),
+        "Montageende fehlt": (ohne("montage_ende", "P1.1", "RASS2"), "Montage P1.1 an RASS2: 1× begonnen, 0× beendet"),
+        "Komponente fehlt": (ohne("komponente_verbraucht", "P1.1"), "Restmaterial"),
+        "Zuordnung an R24 während des Entzugs": (basis + [{"zeit": "500", "ereignis": "zuordnung", "id": "L5",
+                                                          "ressource": "R24", "zustand": ""}],
+                                                 "Zuordnung an R24 während des Entzugs"),
+        "Lastfahrt 3 s zu lang": (geaendert("ankunft_ziel", "L2", zeit=t("ankunft_ziel", "L2") + 3), "Lastfahrt L2"),
+        "Abholung fehlt": (ohne("ankunft_abholort", "L2"), "kein ankunft_abholort"),
+        "doppelte Übergabe": (basis + [dict(doppelt)], "2× übergeben"),
+        "Entzug zu kurz": (geaendert("fahrzeug_zurueck", "R24", zeit=t("fahrzeug_zurueck", "R24") - 60),
+                           "Entzug dauert 480 s statt 540 s"),
+        # P2.1 verpasst RASS3 bei 1.207 s (Material L6 erst bei 1.209 s) und kehrt bei 1.357 s zurück
+        "Wiederkehr fehlt": ([e for e in basis if not (e["ereignis"] == "werkstueck_ankunft" and e["id"] == "P2.1"
+                                                       and e["ressource"] == "RASS3" and float(e["zeit"]) == 1357)],
+                             "keine Ankunft bei 1357"),
+    }
+    ok = True
+    for name, (log, erwartet) in faelle.items():
+        r = pruefe_lauf(zeile, fz, log)
+        if erwartet is None:
+            bestanden = r["status"] == "ok"
+        else:
+            bestanden = r["status"] != "ok" and erwartet in r["abweichungen"]
+        ok &= bestanden
+        print(f"{'OK  ' if bestanden else 'FEHL'} {name:38s} erwartet {erwartet or 'keine Abweichung'!s:45.45s} "
+              f"gemeldet: {r['abweichungen'][:110] or 'keine'}")
+    print(f"\n{len(faelle)} Fälle. " + ("Selbsttest bestanden." if ok else "Selbsttest NICHT bestanden."))
+    return 0 if ok else 1
+
+
 def main():
+    if "--selbsttest" in sys.argv[1:]:
+        return selbsttest()
     stufen = fahrzeiten_je_stufe()
     laeufe = lies(VERGLEICH)
     ergebnisse = [pruefe_lauf(z, stufen[z["fahrzeitstufe"]]) for z in laeufe]

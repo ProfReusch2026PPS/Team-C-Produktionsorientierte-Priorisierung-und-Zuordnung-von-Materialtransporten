@@ -111,6 +111,7 @@ python -m src.pruefung --protokoll ergebnisse/ereignisprotokoll_fifo_konkurrenz.
 python -m src.pruefung_alle
 # 8. Gegenprüfung der M5-Läufe: Vollständigkeit, Mengenbilanz, Fahrzeiten, Entzug (Befunde: docs/gegenpruefung-m5.md)
 python -m src.gegenpruefung_m5
+python -m src.gegenpruefung_m5 --selbsttest   # eingebaute Fehler müssen erkannt werden
 ```
 
 Kurze Erklärung von Prüfprogramm, Selbsttest und Gegenprüfung mit möglichen Rückfragen: [`docs/erklaerung-pruefprogramm.md`](docs/erklaerung-pruefprogramm.md).

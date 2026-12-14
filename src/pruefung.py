@@ -63,8 +63,8 @@ KAPAZITAET = 2        # Boxplätze je RASS, ergebnisse/parametertabelle.csv (box
 BOXPLAETZE = 8        # Positionen je Box (Box-Typ 29), MES tblboxdef PosCount
 # Umlaufzeit je Station in s. ANNAHME W1 (docs/montage-rass2-boxinhalt-wiederkehr.md): RASS1, RASS2 und RASS3
 # liegen auf derselben geschlossenen Schleife, eine Runde ist von jeder Station aus gleich lang.
-# Spanne 150–195 s bis zur Klärung des Wegs an Station 10 (W2); soll laut Aufgabenstellung S. 4 aus dem
-# Referenzpaket kommen. Für Modelltests mit eigener Testvorgabe überschreiben, z. B. T2: --umlaufzeit RASS1=20.
+# Spanne 150–195 s bis zur Klärung des Wegs an Station 10 (W2); als Modellgrundlage festgelegt in
+# docs/referenzpaket-team-c.md, A08. Für Modelltests mit eigener Testvorgabe überschreiben, z. B. T2: --umlaufzeit RASS1=20.
 UMLAUFZEIT = {"RASS1": 150, "RASS2": 150, "RASS3": 150}
 # Komponenten je Werkstück und Station (PNo: Stück), siehe docs/pruefprogramm.md, Abschnitt 2
 BEDARF = {"RASS1": {"800": 1, "814": 1}, "RASS2": {"813": 1, "811": 1}, "RASS3": {"831": 1}}
@@ -444,8 +444,10 @@ def selbsttest():
         "Teil fehlt bei Montageende": ([e for n, e in enumerate(k) if n != i[(KOMPONENTE_VERBRAUCHT, "W1", 450)]], {"P7"}),
         "Box-Mengenbilanz überschritten": (einf(k, nach(KOMPONENTE_VERBRAUCHT, "W1", 450),
                                                 _e(460, KOMPONENTE_VERBRAUCHT, "W1", "RASS2", "box=L2 pno=813")), {"P7"}),
-        # P5 zusätzlich: box_entnommen L1 bleibt bei 196 s, die Montage aus L1 läuft jetzt bis 420 s (A06)
-        "Vorgänger nicht abgeschlossen": (_ersetze(k, i[(MONTAGE_ENDE, "W1", 196)], zeit=420), {"P8", "P5"}),
+        # box_entnommen L1 mit verschieben (A06: Platz erst nach dem letzten montage_ende frei), damit der Fall
+        # nur den Vorgängerfehler enthält; die Entnahme während der Montage prüft „Box entnommen vor Montageende“
+        "Vorgänger nicht abgeschlossen": (_ersetze(_ersetze(k, i[(MONTAGE_ENDE, "W1", 196)], zeit=420),
+                                                   i[(BOX_ENTNOMMEN, "L1", 196)], zeit=420), {"P8"}),
         "Ankunft an anderer Station während Montage": (einf(k, nach(KOMPONENTE_VERBRAUCHT, "W1", 80),
                                                             _e(90, WERKSTUECK_ANKUNFT, "W1", "RASS2")), {"P8"}),
         "Station doppelt belegt": (_ersetze(k[:i[(MONTAGE_START, "W1", 60)] + 1], 0, zustand="ziel=RASS1 saetze=W1,W2")

@@ -1,4 +1,4 @@
-# Unabhängige Gegenprüfung der M5-Versuchsläufe (Stand 13.12.2026)
+# Unabhängige Gegenprüfung der M5-Versuchsläufe (Stand 14.12.2026)
 
 Arbeitspaket A (Viola). Auftrag: [`docs/m5-uebergabe.md`](m5-uebergabe.md), Abschnitt „Für Viola – unabhängige Gegenprüfung“. Geprüft wird der Stand von `main` nach PR #15. Die Bewertung der Regeln gehört zu Arbeitspaket B. Hier stehen nur geprüfte Befunde.
 
@@ -9,10 +9,11 @@ Arbeitspaket A (Viola). Auftrag: [`docs/m5-uebergabe.md`](m5-uebergabe.md), Absc
 - `src/pruefung.py` und `src/pruefung_alle.py` (Regeln P1–P12, [`docs/pruefprogramm.md`](pruefprogramm.md)).
 
 ```
-python -m src.gegenpruefung_m5      # 27 Läufe -> ergebnisse/gegenpruefung_m5.csv, Rückgabewert 0 = keine Abweichung
+python -m src.gegenpruefung_m5               # 27 Läufe -> ergebnisse/gegenpruefung_m5.csv, Rückgabewert 0 = keine Abweichung
+python -m src.gegenpruefung_m5 --selbsttest  # 9 Fälle: eingebaute Fehler müssen als Abweichung erscheinen
 ```
 
-**Ergebnis in Kürze:** Alle 27 Läufe sind vollständig und mengengerecht, die Kennzahlen in `fahrzeitvergleich.csv` stimmen. Die Eingaben passen zu Parametertabelle, Fahrzeitstufen und Referenzpaket. Eine inhaltliche Abweichung betrifft A07: Der Weg RASS2 → RASS3 ist im Modell 30 s, in den MES-Daten mindestens 39 s. Mehrere materialbedingt verpasste Besuche an RASS3 liegen innerhalb dieser Differenz (Abschnitt 2).
+**Ergebnis in Kürze:** Alle 27 Läufe sind vollständig und mengengerecht, die Kennzahlen in `fahrzeitvergleich.csv` stimmen. Die Eingaben passen zu Parametertabelle, Fahrzeitstufen und Referenzpaket. Eine inhaltliche Abweichung betrifft A07: Der Weg RASS2 → RASS3 ist im Modell 30 s, in den MES-Daten mindestens 39 s. Zwei materialbedingt verpasste Besuche an RASS3 liegen weniger als 9 s vor der Materialankunft, also innerhalb dieser Differenz (Abschnitt 2). Die Kapazität der Übergabeplätze ist in keinem M5-Lauf bindend (Abschnitt 3).
 
 ## 1. Eingaben gegen Grundlagen
 
@@ -38,13 +39,13 @@ python -m src.gegenpruefung_m5      # 27 Läufe -> ergebnisse/gegenpruefung_m5.c
 | A06 Platz frei unmittelbar nach dem letzten `montage_ende`, Platzwechsel „rund 5–6 s später“ | bestätigt: 6 s, 5 s und 5 s (RASS1, RASS2, RASS3). Spannung, die A05 bereits benennt: In denselben Fällen blieb die leere Box noch 1,5–8,5 min auf Position 1 stehen. Bei zwei Plätzen für volle Boxen und sofortiger Freigabe bildet das Modell diese Belegung nicht ab | `docs/pruefprogramm.md`, „5. Grenzen“, Beobachtung zu den Boxplätzen |
 | A06 Beispiel T5 (R24 wartet 50–57 s, Verbrauch bei 52 s) | bestätigt | `ergebnisse/ereignisprotokoll_fifo_t5.csv` |
 | A07 Weg RASS1 → RASS2 = 30 s | bestätigt als untere Grenze: MES-Daten Ende RASS1 bis Start RASS2 mindestens 30 s, 5-%-Quantil 32 s (n = 85). Verweildauer an Messen Median 2 s | `ergebnisse/uebergangszeiten_stationen.csv`, Zeilen „RASS1 -> RASS2“ und „Verweildauer Messen“ |
-| A07 Weg RASS2 → RASS3 = 30 s | **Abweichung:** MES-Daten Ende RASS2 bis Start RASS3 mindestens 39 s, 5-%-Quantil 41 s, 10-%-Quantil 43 s (n = 79). Ursache ist die Verweildauer an der Kamera, Median 12 s (Q1 11 s, Minimum 10 s, n = 86), die A07 ausdrücklich ausblendet | `ergebnisse/uebergangszeiten_stationen.csv`, Zeilen „RASS2 -> RASS3“ und „Verweildauer Kamera“; `docs/referenzpaket-team-c.md`, „3. Werkstückweg und Montagepriorität“, A07 |
+| A07 Weg RASS2 → RASS3 = 30 s | **Abweichung:** MES-Daten Ende RASS2 bis Start RASS3 mindestens 39 s, 5-%-Quantil 41 s, 10-%-Quantil 43 s (n = 79). Die Differenz erklärt sich durch die Verweildauer an der Kamera, Median 12 s (Q1 11 s, Minimum 10 s, n = 86), die A07 ausdrücklich ausblendet. Ableitung aus den Minima: RASS2 → Kamera 12 s + Kamera 10 s + Kamera → RASS3 15 s = 37 s (beobachtet mindestens 39 s); RASS1 → Messen 12 s + Messen 1 s + Messen → RASS2 15 s = 28 s (beobachtet mindestens 30 s) | `ergebnisse/uebergangszeiten_stationen.csv`, Zeilen „RASS2 -> RASS3“ und „Verweildauer Kamera“; `docs/referenzpaket-team-c.md`, „3. Werkstückweg und Montagepriorität“, A07 |
 | A07 „gemessene Übergänge von 387 s und 210 s“ | bestätigt: Mediane Messen → RASS2 und Kamera → RASS3, als nicht verwendbar gekennzeichnet (enthalten Materialwartezeit) | `ergebnisse/uebergangszeiten_stationen.csv` |
 | A08 Wiederkehr nach 150 s | in allen 27 Läufen eingehalten (Spalte `wiederkehr_abweichend` leer); Wert selbst bleibt ⚠ ANNAHME W1, Weg an Station 10 offen (150 oder 195 s) | `parametertabelle.csv`, `umlaufzeit_RASS1_bis_RASS3`; Referenzpaket, A08 |
 
 **Rechenweg:** Funktion `uebergaenge` in `src/datenqualitaet_snapshots.py` (seit 14.12.2026 erweitert), letzter Snapshot (15:57), `tblfinstep`, nur WPNo 1000. Zeitspanne je Auftragsposition und Ressource von erstem Start bis letztem Ende; Abstände über 1 h und negative Abstände entfernt. Neu sind die Wege über zwei Abschnitte (Ende RASS bis Start nächste RASS), die Verweildauer an Messen (ResourceID 3) und Kamera (ResourceID 5) sowie die Spalten `min_s`, `p05_s`, `p10_s`. Die Wege RASS zu RASS enthalten Materialwartezeit, deshalb zählen nur Minimum und untere Quantile als kürzester Weg. Die übrigen Ergebnisdateien des Skripts blieben beim Neuerzeugen am 14.12.2026 unverändert.
 
-**Wirkung auf die Läufe (nur Hinweis, nicht nachgerechnet):** Materialbedingt verpasste Besuche an RASS3 liegen in mehreren Läufen knapp vor der Materialankunft. Bei einem Weg von mindestens 39 s käme das Werkstück später an.
+**Wirkung auf die Läufe (nur Hinweis, nicht nachgerechnet):** Materialbedingt verpasste Besuche an RASS3 liegen in mehreren Läufen knapp vor der Materialankunft. Bei einem Weg von 39 s (9 s mehr als im Modell) käme das Werkstück in den ersten beiden Fällen der Tabelle erst nach dem Material an, bei 41 s (5-%-Quantil) auch im dritten. Der vierte Fall (19 s) bliebe auch bei 43 s (10-%-Quantil) ein verpasster Besuch.
 
 | Lauf | Werkstück an RASS3 | Material da | Abstand |
 |---|---:|---:|---:|
@@ -65,7 +66,9 @@ Ob diese Besuche bei 39–43 s tatsächlich gelingen, zeigt nur ein neuer Lauf, 
 | Letztes Montageende und verpasste Bearbeitungen je Grund wie in `fahrzeitvergleich.csv` | bestätigt, 27/27 |
 | Wartezeit am vollen Übergabeplatz | 0 s in allen Läufen: Kein Fahrzeug muss an einem vollen Übergabeplatz warten |
 
-Gegenproben: Dieselbe Rechnung meldet in einem nur im Speicher veränderten Protokoll (Stressfall 2, FIFO, Basis) ein fehlendes Montageende, eine fehlende Komponente, eine Zuordnung an R24 während des Entzugs, eine um 3 s verlängerte Lastfahrt, eine doppelte Übergabe und einen verkürzten Entzug jeweils als Abweichung.
+**Kapazität der Übergabeplätze:** In keinem der 27 Läufe muss ein Fahrzeug an einem vollen Übergabeplatz warten (Spalte `wartezeit_uebergabeplatz_s` überall 0). Die Unsicherheit zu A05 (zwei oder eine volle Box je RASS) und A06 (Freigabe sofort oder 5–6 s später) wirkt sich bei zwei Plätzen deshalb nicht auf die M5-Ergebnisse aus. Ob das bei nur einem Platz so bliebe, ist nicht gerechnet.
+
+**Gegenproben (Selbsttest der Gegenprüfung):** `python -m src.gegenpruefung_m5 --selbsttest` baut in eine Kopie von Stressfall 2 (FIFO, Basis) nur im Speicher je einen Fehler ein: fehlendes Montageende, fehlende Komponente, Zuordnung an R24 während des Entzugs, um 3 s verlängerte Lastfahrt, fehlende Abholung, doppelte Übergabe, um 60 s verkürzter Entzug, fehlende Wiederkehr. Jeder Fehler erscheint als Abweichung; die unveränderte Kopie bleibt ohne Abweichung (Stand 14.12.2026: 9 Fälle bestanden).
 
 ## 4. Stressfall 2: Fahrzeugentzug von R24
 
@@ -77,7 +80,7 @@ Gegenproben: Dieselbe Rechnung meldet in einem nur im Speicher veränderten Prot
 
 Gleiches Ergebnis für alle drei Regeln. R24 ist bei der Anforderung an L3 gebunden, und der Entzug beginnt genau mit dem `fahrzeug_frei` nach dieser Lieferung (Referenzpaket A12). In der Basisstufe wird R24 bei 927 s, im Moment der Rückkehr, sofort L6 zugeordnet. Das ist zulässig, weil die Sperre mit `fahrzeug_zurueck` endet.
 
-**P12 greift:** Die Sammelprüfung meldet P12 in Stressfall 2 nicht als „nicht prüfbar“ (`ergebnisse/pruefbericht_alle.md`), die Läufe sind ohne Verstoß. Gegenprobe: Eine zusätzliche Zuordnung an R24 bei 500 s meldet P12 (und P2 als Folge bei 927 s). Ein auf 180 s vorgezogener Entzug, während R24 an L3 gebunden ist, meldet P12. Die Dauer und den Beginn nach der Freigabe prüft P12 nicht, das übernimmt `src/gegenpruefung_m5.py`.
+**P12 greift:** Die Sammelprüfung meldet P12 in Stressfall 2 nicht als „nicht prüfbar“ (`ergebnisse/pruefbericht_alle.md`), die Läufe sind ohne Verstoß. Gegenprobe (am 14.12.2026 nur im Speicher ausgeführt, nicht im Repository hinterlegt): Eine zusätzliche Zuordnung an R24 bei 500 s meldet P12 (und P2 als Folge bei 927 s). Ein auf 180 s vorgezogener Entzug, während R24 an L3 gebunden ist, meldet P12. Dieselben zwei Fehlerarten decken die Selbsttestfälle „Zuordnung während Entzug“ und „Entzug eines gebundenen Fahrzeugs“ in `src/pruefung.py` reproduzierbar ab. Die Dauer und den Beginn nach der Freigabe prüft P12 nicht, das übernimmt `src/gegenpruefung_m5.py`.
 
 ## 5. Stressfall 1: FIFO endet bei 1.480 s, Gesamt und Produktion bei 1.630 s
 

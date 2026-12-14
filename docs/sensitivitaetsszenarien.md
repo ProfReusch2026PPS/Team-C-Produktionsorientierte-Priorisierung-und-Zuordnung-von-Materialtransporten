@@ -18,7 +18,7 @@ Arbeitspaket A (Viola) für Arbeitspaket C (Moritz). Szenariotabelle: [`data/tes
 
 **Nicht ausgewählt:**
 - **Werkstückankunftszeiten:** im Konkurrenzfall als Szenarioannahme gesetzt, nicht aus einer Datenanalyse abgeleitet. Werkstückankünfte sind in der Simulation noch nicht modelliert.
-- **Umlaufzeit bei Materialmangel (W1):** keine Datenunsicherheit, sondern eine fehlende Vorgabe, die laut Aufgabenstellung S. 4 das Referenzpaket festlegt. Bis dahin wird sie mit der Spanne 150–195 s geführt (`docs/montage-rass2-boxinhalt-wiederkehr.md`, PR #5), aber nicht als Sensitivitätsgröße variiert.
+- **Umlaufzeit bei Materialmangel (W1):** keine Datenunsicherheit, sondern eine Regel, die laut Aufgabenstellung S. 4 das Referenzpaket festlegt. Das Referenzpaket sind die MES-Snapshots (Aussage von Prof. Reusch vom 12.12.2026, mündlich gegenüber einem Mitstudenten, an das Team weitergegeben); sie enthalten keine Wiederkehrregel. Das Team hat 150 s als Modellgrundlage festgelegt ([`docs/referenzpaket-team-c.md`](referenzpaket-team-c.md), A08; ⚠ ANNAHME W1, Spanne 150–195 s nach `docs/montage-rass2-boxinhalt-wiederkehr.md`). Sie wird nicht als Sensitivitätsgröße variiert; ein Vergleich mit 195 s ist laut A08 optional und getrennt auszuweisen.
 - **Montagedauern:** für das Produkt WPNo 1000 eng um den Median (RASS2 Q1–Q3 121–122 s, RASS3 62–64 s). An RASS1 gibt es aber Ausreißer: 15 von 87 Durchläufen dauern länger als 300 s, vermutlich Störungen (`ergebnisse/parametertabelle.csv`, Parameter `montagedauer_RASS1`, Spalte „bereinigung“). Für die Planungsfrage ist die Fahrzeit trotzdem die wichtigere Größe, weil sie jede Zuordnung betrifft und nicht nur einzelne Störfälle.
 
 ## 2. Werte je Szenario
@@ -112,7 +112,7 @@ Beide Referenzregeln entscheiden in allen drei Stufen gleich. In „hoch“ komm
 
 1. **Trennung Parameterwahl / abschließende Prüfung** (Abschnitt 4): **Erledigt (09.12.2026).** Von Viola, Orkun ([`produktionsregel-orkun.md`](produktionsregel-orkun.md), „Vergleichsläufe und Eingabedateien“) und Moritz ([`simpy-arbeitsplan.md`](simpy-arbeitsplan.md), „Versuchsplan und Übergaben“) bestätigt.
 2. **Wer die Eingangsdaten für Basisfall und Stressfälle anlegt** (Abschnitt 4): **Erledigt (07.12.2026).** Moritz (README, „Offene Fragen zu Schnittstellen und Anlagenregeln“; [`produktionsregel-orkun.md`](produktionsregel-orkun.md), „Vergleichsläufe und Eingabedateien“).
-3. **Umlaufzeit, Weiterfahrtweg und Montageprioritäten** hängen am fehlenden **Referenzpaket** (Aufgabenstellung S. 4–5). Kommt es, ändert sich der konstante Wert `umlaufzeit_RASS2`, nicht die Fahrzeitszenarien.
+3. **Umlaufzeit, Weiterfahrtweg und Montageprioritäten:** ~~hängen am fehlenden Referenzpaket~~ Geklärt 12.12.2026: Das Referenzpaket sind die MES-Snapshots; die Regeln hat das Team als Modellgrundlage festgelegt ([`docs/referenzpaket-team-c.md`](referenzpaket-team-c.md), A08, A09). **Offen:** Weg an Station 10 (150 oder 195 s). Ändert sich die Umlaufzeit, ändert sich der konstante Wert `umlaufzeit_RASS1_bis_RASS3`, nicht die Fahrzeitszenarien.
 4. **Fahrzeiten messen:** Ein paar Stoppuhrmessungen PICKSORT → RASS im Labor würden die Annahme durch eine Beobachtung ersetzen und die Spanne eingrenzen.
 
 **Merge-Reihenfolge:** zuerst `viola/datenqualitaet-ueberarbeitung` (Spalte `saetze`, umbenannte Auftragsspalten), dann #5, dann dieser PR #6, dann #7.

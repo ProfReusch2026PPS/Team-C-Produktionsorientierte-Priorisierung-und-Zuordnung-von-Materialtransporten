@@ -14,9 +14,9 @@ Es gibt drei Programme:
 | --- | --- | --- | --- |
 | [`src/pruefung.py`](../src/pruefung.py) | `python -m src.pruefung --selbsttest` | prüft ein Protokoll gegen die Regeln P1–P12; der Selbsttest prüft das Prüfprogramm selbst | Bildschirmausgabe |
 | [`src/pruefung_alle.py`](../src/pruefung_alle.py) | `python -m src.pruefung_alle` | ruft die Prüfung für alle 39 Protokolle in [`ergebnisse/`](../ergebnisse/) auf | [`ergebnisse/pruefbericht_alle.md`](../ergebnisse/pruefbericht_alle.md) und `.csv` |
-| [`src/gegenpruefung_m5.py`](../src/gegenpruefung_m5.py) | `python -m src.gegenpruefung_m5` | zweite, getrennte Rechnung für die 27 M5-Läufe: Vollständigkeit, Mengen, Fahrzeiten, Entzug, Kennzahlen | [`ergebnisse/gegenpruefung_m5.csv`](../ergebnisse/gegenpruefung_m5.csv) |
+| [`src/gegenpruefung_m5.py`](../src/gegenpruefung_m5.py) | `python -m src.gegenpruefung_m5` (mit `--selbsttest`: eingebaute Fehler) | zweite, getrennte Rechnung für die 27 M5-Läufe: Vollständigkeit, Mengen, Fahrzeiten, Entzug, Kennzahlen | [`ergebnisse/gegenpruefung_m5.csv`](../ergebnisse/gegenpruefung_m5.csv) |
 
-Stand 14.12.2026: 30 Selbsttestfälle bestanden, 39 Protokolle ohne Verstoß, 27 M5-Läufe ohne Abweichung.
+Stand 14.12.2026: 30 Selbsttestfälle bestanden, 39 Protokolle ohne Verstoß, 27 M5-Läufe ohne Abweichung, 9 Selbsttestfälle der Gegenprüfung bestanden.
 
 ## Wie das Prüfprogramm arbeitet
 
@@ -68,11 +68,11 @@ Beispiele aus dem Selbsttest (`selbsttest` in [`src/pruefung.py`](../src/pruefun
 | Mehrfachzuordnung | dieselbe Lieferung bekommt ein zweites Fahrzeug | P1 |
 | Box entnommen vor Montageende | Box L1 wird bei 150 s entnommen, die Montage daraus läuft bis 196 s | P5 |
 | Montage mit unvollständigem Satz | in der Box fehlt ein Teil, trotzdem beginnt die Montage | P6 |
-| Vorgänger nicht abgeschlossen | Werkstück kommt an RASS2 an, während RASS1 noch montiert | P8 und P5 |
+| Vorgänger nicht abgeschlossen | Werkstück kommt an RASS2 an, während RASS1 noch montiert | P8 |
 | Station doppelt belegt | zwei Montagen gleichzeitig an RASS1 | P9 |
 | Zuordnung während Entzug | ein entzogenes Fahrzeug bekommt eine Lieferung | P12 |
 
-Die meisten fehlerhaften Fälle lösen genau eine Regel aus. „Lieferung an falsche Station“ und „Vorgänger nicht abgeschlossen“ lösen bewusst zwei Regeln aus, weil im selben Protokoll wirklich zwei Fehler stecken.
+Die fehlerhaften Fälle lösen genau eine Regel aus. Nur „Lieferung an falsche Station“ löst bewusst zwei Regeln aus (P11 und P6), weil die falsch gelieferte Box an der richtigen Station fehlt.
 
 Aufruf: `python -m src.pruefung --selbsttest`, die letzte Zeile lautet „30 Fälle. Selbsttest bestanden.“
 
@@ -89,7 +89,7 @@ Zwei Punkte, die man wissen sollte:
 
 ## Gegenprüfung der M5-Läufe
 
-[`src/gegenpruefung_m5.py`](../src/gegenpruefung_m5.py) ist eine zweite, getrennte Rechnung für die 27 Läufe (3 Versuche × 3 Regeln × 3 Fahrzeitstufen). Sie nutzt weder [`src/pruefung.py`](../src/pruefung.py) noch Planer oder Simulation, sondern liest nur die Protokolle und die Eingabedaten in [`data/testdaten/`](../data/testdaten/). Ergebnis: 27 Läufe, 0 Abweichungen.
+[`src/gegenpruefung_m5.py`](../src/gegenpruefung_m5.py) ist eine zweite, getrennte Rechnung für die 27 Läufe (3 Versuche × 3 Regeln × 3 Fahrzeitstufen). Sie nutzt weder [`src/pruefung.py`](../src/pruefung.py) noch Planer oder Simulation, sondern liest nur die Protokolle und die Eingabedaten in [`data/testdaten/`](../data/testdaten/). Ergebnis: 27 Läufe, 0 Abweichungen. Dass sie Fehler findet, zeigt `python -m src.gegenpruefung_m5 --selbsttest`: Es baut in eine Kopie eines echten Protokolls (Stressfall 2, FIFO, Basis) acht Fehler ein, zum Beispiel eine fehlende Komponente oder eine Zuordnung an R24 während des Entzugs, und jeder muss als Abweichung erscheinen.
 
 Je Lauf prüft sie:
 
@@ -105,7 +105,7 @@ Die Befunde mit Fundstellen stehen in [`docs/gegenpruefung-m5.md`](gegenpruefung
 
 1. **Stressfall 2:** Der Entzug läuft 326–866 s (niedrig), 387–927 s (Basis) und 506–1.046 s (hoch), jeweils genau 540 s, bei allen drei Regeln.
 2. **Stressfall 1:** FIFO endet bei 1.480 s, Gesamt und Produktion bei 1.630 s. Ursache: Bei 180 s schicken Gesamt und Produktion R24 mit L2 los, L2 ist erst bei 435 s an RASS2. P1.1 kommt bei 366 s an, verpasst wegen Material und kommt bei 516 s wieder. Danach trifft jedes weitere Werkstück an RASS2 auf eine belegte Station. Das sind fünf weitere verpasste Besuche, der Versatz von 150 s bleibt bis zum Ende. Bei 180 s haben alle Paarungen dieselbe Leerfahrtsumme von 123 s; die Gesamtregel entscheidet hier über die Gleichstandsregel.
-3. **A07:** Im Modell dauert der Weg RASS2 → RASS3 30 s, in den MES-Daten mindestens 39 s, weil das Werkstück an der Kamera im Median 12 s verweilt ([`ergebnisse/uebergangszeiten_stationen.csv`](../ergebnisse/uebergangszeiten_stationen.csv)). Einige materialbedingt verpasste Besuche an RASS3 liegen nur 2–11 s vor der Materialankunft. Diese Ergebnisse hängen also an A07.
+3. **A07:** Im Modell dauert der Weg RASS2 → RASS3 30 s, in den MES-Daten mindestens 39 s, weil das Werkstück an der Kamera im Median 12 s verweilt ([`ergebnisse/uebergangszeiten_stationen.csv`](../ergebnisse/uebergangszeiten_stationen.csv)). Zwei materialbedingt verpasste Besuche an RASS3 liegen nur 2 und 8 s vor der Materialankunft. Mit 39 s Weg käme das Werkstück dort erst nach dem Material an; diese Ergebnisse hängen also an A07 (nicht nachgerechnet).
 
 ## Grenzen und Annahmen
 
@@ -117,7 +117,7 @@ Das Referenzpaket sind laut Prof. Reusch die MES-Snapshots vom 09.11.2026 (Aussa
 | --- | --- | --- |
 | Wiederkehr nach Weiterfahrt (W1, A08) | 150 s | Weg an Station 10 ungeklärt, möglich sind 150 oder 195 s |
 | Weg zur Folgestation (A07) | 30 s | MES-Daten: RASS1 → RASS2 mindestens 30 s, RASS2 → RASS3 mindestens 39 s |
-| Boxplätze je RASS (A05) | 2 | drei beobachtete Fälle sprechen eher für eine volle Box |
+| Boxplätze je RASS (A05) | 2 | drei beobachtete Fälle lassen auch nur eine volle Box plausibel erscheinen; in M5 wartet aber nie ein Fahrzeug am vollen Platz |
 | Platzfreigabe (A06) | sofort nach letztem Montageende | beobachtet 5–6 s später |
 | Bedarf RASS1 und RASS3 | 800 + 814 bzw. 831 je Werkstück | aus den Arbeitsschritten abgeleitet, nicht direkt im MES |
 
@@ -134,11 +134,13 @@ Jede Person im Team sollte diese Fragen kurz beantworten können.
 | Frage | Kurze Antwort | Nachlesen |
 | --- | --- | --- |
 | Warum ist die Prüfung unabhängig? | Sie liest nur das Ereignisprotokoll und führt einen eigenen Zustand. Planer und Simulation ruft sie nicht auf. | [`src/pruefung.py`](../src/pruefung.py), Kopfkommentar |
-| Woher wisst ihr, dass die Prüfung Fehler findet? | 23 absichtlich fehlerhafte Protokolle im Selbsttest; jedes löst genau die erwartete Regel aus. Dazu Gegenproben an echten Protokollen, z. B. eine eingeschobene Zuordnung an R24 während des Entzugs. | [`docs/pruefprogramm.md`](pruefprogramm.md), Abschnitt 4 |
+| Woher wisst ihr, dass die Prüfung Fehler findet? | 23 absichtlich fehlerhafte Protokolle im Selbsttest; jedes löst genau die erwarteten Regeln aus. Dazu der Selbsttest der Gegenprüfung mit acht eingebauten Fehlern in einem echten M5-Protokoll, z. B. eine Zuordnung an R24 während des Entzugs. | [`docs/pruefprogramm.md`](pruefprogramm.md), Abschnitt 4; [`docs/gegenpruefung-m5.md`](gegenpruefung-m5.md), Abschnitt 3 |
+| 0 Verstöße in 39 Protokollen – ist das nicht verdächtig? | Nein, solange die Prüfung nachweislich anschlägt: Beide Selbsttests bauen Fehler ein und erkennen jeden. 0 Verstöße heißt nur, dass die Simulation die festgelegten Regeln einhält, nicht, dass die Regeln die Anlage richtig abbilden. | Abschnitt „Grenzen und Annahmen“ oben |
+| Spielt die Zahl der Boxplätze eine Rolle? | In den M5-Läufen nicht: Kein Fahrzeug muss an einem vollen Übergabeplatz warten. Die Grenze wirkt nur im Modelltest T5. Ob es bei nur einem Platz so bliebe, ist nicht gerechnet. | [`docs/gegenpruefung-m5.md`](gegenpruefung-m5.md), Abschnitt 3 |
 | Was heißt „nicht prüfbar“? | Dem Protokoll fehlen die Ereignisse für diese Regel, z. B. P12 ohne Fahrzeugentzug. Das ist kein Verstoß. | [`ergebnisse/pruefbericht_alle.md`](../ergebnisse/pruefbericht_alle.md) |
 | Warum ist FIFO in Stressfall 1 besser? | Gesamt und Produktion liefern L2 an RASS2 später (435 statt 312 s). P1.1 verpasst einmal, der Versatz von 150 s zieht sich durch alle Folgewerkstücke. Die Bewertung der Regeln macht Orkun. | [`docs/gegenpruefung-m5.md`](gegenpruefung-m5.md), Abschnitt 5 |
 | Wie sicher sind die 150 s Wiederkehr? | Annahme W1 aus der Bandtopologie: 10 Abschnitte × 15 s. Je nach Weg an Station 10 könnten es 195 s sein; das ist offen. | [`docs/montage-rass2-boxinhalt-wiederkehr.md`](montage-rass2-boxinhalt-wiederkehr.md), Abschnitt 3 |
 | Woher kommen die Fahrzeiten? | Mediane aus den MES-Daten (123/132/141 s), für die Sensitivität auf Q1 und Q3 skaliert (96–110 s und 161–184 s). | [`ergebnisse/parametertabelle.csv`](../ergebnisse/parametertabelle.csv) |
-| Was ist das Referenzpaket? | Die MES-Snapshots vom 09.11.2026. Was sie offenlassen, hat das Team als Modellgrundlage festgelegt (A01–A13) und an den Laborbeobachtungen ausgerichtet. | [`docs/referenzpaket-team-c.md`](referenzpaket-team-c.md) |
-| Was würde sich mit 39 s statt 30 s Weg zu RASS3 ändern? | Noch nicht gerechnet. Einige verpasste Besuche an RASS3 lagen nur 2–11 s vor dem Material und könnten dann gelingen. | [`docs/gegenpruefung-m5.md`](gegenpruefung-m5.md), Abschnitt 2 |
+| Was ist das Referenzpaket? | Die MES-Snapshots vom 09.11.2026 (Prof. Reusch, 12.12.2026). Was sie offenlassen, hat das Team als Modellgrundlage festgelegt (A01–A13, Dokument `referenzpaket-team-c.md`). Die Regeln sollen zu den Laborbeobachtungen passen; bekannte Abweichungen sind A07 (Weg zu RASS3) und A05/A06 (Boxplätze, Freigabe). | [`docs/referenzpaket-team-c.md`](referenzpaket-team-c.md); [`docs/gegenpruefung-m5.md`](gegenpruefung-m5.md), Abschnitt 2 |
+| Was würde sich mit 39 s statt 30 s Weg zu RASS3 ändern? | Noch nicht gerechnet. Zwei verpasste Besuche an RASS3 lagen nur 2 und 8 s vor dem Material und könnten dann gelingen; Planung und Folgebesuche verschieben sich aber mit, deshalb zeigt es nur ein neuer Lauf. | [`docs/gegenpruefung-m5.md`](gegenpruefung-m5.md), Abschnitt 2 |
 | Kann ich das selbst nachrechnen? | Ja: `python -m src.pruefung --selbsttest`, `python -m src.pruefung_alle`, `python -m src.gegenpruefung_m5` im Projektordner. | [`CODE.md`](../CODE.md) |
