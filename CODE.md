@@ -25,7 +25,8 @@ team-c-iot-factory/
 │   ├── planer.py         Zuordnungsregeln (Regel 1, Regel 2, eigene Regel)
 │   ├── simulation.py     SimPy-Simulation mit Ereignisprotokoll
 │   ├── pruefung.py       unabhängige Prüfung des Ereignisprotokolls
-│   └── pruefung_alle.py  alle Ereignisprotokolle prüfen -> ergebnisse/pruefbericht_alle.csv/.md
+│   ├── pruefung_alle.py  alle Ereignisprotokolle prüfen -> ergebnisse/pruefbericht_alle.csv/.md
+│   └── gegenpruefung_m5.py  Gegenprüfung der 27 M5-Läufe -> ergebnisse/gegenpruefung_m5.csv
 ├── .env.example      Vorlage für Zugangsdaten
 └── requirements.txt
 ```
@@ -108,6 +109,8 @@ python -m src.pruefung --selbsttest
 python -m src.pruefung --protokoll ergebnisse/ereignisprotokoll_fifo_konkurrenz.csv
 # 7. Endprüfung aller Ereignisprotokolle in einem Durchgang (Sonderparameter: data/pruefung_sonderparameter.csv)
 python -m src.pruefung_alle
+# 8. Gegenprüfung der M5-Läufe: Vollständigkeit, Mengenbilanz, Fahrzeiten, Entzug (Befunde: docs/gegenpruefung-m5.md)
+python -m src.gegenpruefung_m5
 ```
 
 `python -m src.pruefung_alle` schreibt `ergebnisse/pruefbericht_alle.csv` und `ergebnisse/pruefbericht_alle.md`
