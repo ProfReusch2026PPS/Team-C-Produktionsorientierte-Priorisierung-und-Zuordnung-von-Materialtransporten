@@ -124,8 +124,9 @@ def berechne(dump):
                      "tbltopology: geschlossene Schleife 2 -> 3 -> … -> 13 -> 2 mit 10 Abschnitten (W2a) bzw. 13 (W2b) × "
                      "Median Übergangszeit 15 s (ergebnisse/uebergangszeiten_stationen.csv)", "",
                      "ANNAHME W1 (docs/montage-rass2-boxinhalt-wiederkehr.md): gilt für RASS1, RASS2 und RASS3, weil alle drei "
-                     "auf derselben Schleife liegen. Spanne 150–195 s je nach Weg an Station 10 (W2). Ersetzt durch das "
-                     "Referenzpaket (Aufgabenstellung S. 4), sobald es vorliegt"))
+                     "auf derselben Schleife liegen. Spanne 150–195 s je nach Weg an Station 10 (W2, offen). Als "
+                     "Modellgrundlage festgelegt (docs/referenzpaket-team-c.md, A08); das Referenzpaket sind die "
+                     "MES-Snapshots und enthält keine Wiederkehrregel (Prof. Reusch, 12.12.2026)"))
     out.append(zeile("lade_und_parkregeln", "ausgeblendet", "", "", "", "", "Szenarioannahme",
                      "Aufgabenstellung S. 5: Lade- und Parkregeln „bleiben festgelegt oder werden ausdrücklich ausgeblendet“", "",
                      "ANNAHME: im Modell ausgeblendet. Begründung: im MES keine Lade- oder Parkdaten (tblmachinereport nur "

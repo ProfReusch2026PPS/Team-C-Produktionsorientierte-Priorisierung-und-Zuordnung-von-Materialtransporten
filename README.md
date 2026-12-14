@@ -41,7 +41,7 @@ python -m src.pruefung --protokoll ergebnisse/ereignisprotokoll_gesamt_konkurren
 
 Fachliche Grundlage ist `Pruefungsprojekte_IoT_Factory_Studierende(1).pdf`, Stand 30. Oktober 2026: Team C auf Seiten 4–5, gemeinsame Anforderungen und Abgaben auf Seiten 6–7 sowie Arbeitsrahmen und Zwischenstände auf Seite 1.
 
-Das angekündigte Referenzpaket soll Daten, Formate, Produktionsabschnitt, feste Umgebungsregeln und ein kleines SimPy-Grundgerüst bereitstellen. Konkrete Datenfelder, Parameter, Stationszahl und Anlagenregeln werden nach dessen Bereitstellung geprüft. Das fachliche Simulationsmodell entwickelt das Team selbst. Ergebnisse oder Code anderer Teams werden nicht benötigt.
+**Referenzpaket (Stand 14.12.2026):** Das Referenzpaket sind die MES-Datenbank-Snapshots vom 09.11.2026; ein weiteres Paket kommt nicht. Wichtig ist, dass die Regeln des Teams zu den Beobachtungen im Labor passen (Aussage von Prof. Reusch vom 12.12.2026, mündlich gegenüber einem Mitstudenten, an das Team weitergegeben). Was die Snapshots offenlassen, hat das Team als Modellgrundlage festgelegt: [`docs/referenzpaket-team-c.md`](docs/referenzpaket-team-c.md), A01–A13; Annahmen sind dort als solche gekennzeichnet. Das fachliche Simulationsmodell entwickelt das Team selbst. Ergebnisse oder Code anderer Teams werden nicht benötigt.
 
 ## Arbeitsüberblick: Vom ersten Laborbesuch bis zur Abgabe
 
@@ -53,7 +53,7 @@ Das angekündigte Referenzpaket soll Daten, Formate, Produktionsabschnitt, feste
 - [x] Die drei zu vergleichenden Transportregeln beschreiben und die Aufgabe von Chargenbildung und Auftragsfreigabe abgrenzen.
 - [ ] Fragen aus der folgenden Laborcheckliste sammeln und priorisieren.
 - [ ] Rollen für den Besuch verteilen: Ablauf beobachten, MES-/Datenfragen klären, Protokoll und offene Punkte festhalten. Die Zuordnung im Team erfolgt gemeinsam.
-- [ ] Verfügbarkeit des Referenzpakets, Datenzugang und zulässige Dokumentation erfragen.
+- [x] Verfügbarkeit des Referenzpakets, Datenzugang und zulässige Dokumentation erfragen. *Geklärt am 12.12.2026:* Das Referenzpaket sind die MES-Snapshots vom 09.11.2026, die dem Team vorliegen (Abschnitt „Projektstatus und fachliche Grundlage“); dokumentiert wird im Repository.
 
 **Ergebnis:** Gemeinsames Aufgabenverständnis und vorbereitete Fragenliste.
 
@@ -81,7 +81,7 @@ Ziel des ersten Besuchs ist ein fachlich belastbares Prozessbild. Noch nicht bek
 - [ ] Genaue Wiederkehrregel bei Materialmangel und Kapazitäten der Übergabeplätze fachlich bestätigen. *Stand 09.12.2026:* Testannahmen W1–W3 ([`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md), „3. Testannahmen“) und 2 Boxplätze je RASS (`ergebnisse/parametertabelle.csv`, `boxplaetze_*`) sind dokumentiert; die fachliche Bestätigung durch Labor bzw. Referenzpaket fehlt.
 - [ ] Beobachtete Abläufe von Aussagen der betreuenden Person und eigenen Annahmen unterscheiden.
 - [ ] Ungeklärte Regeln mit zuständiger Ansprechperson und nächstem Klärungsschritt festhalten.
-- [ ] Referenzpaket, Projektfrist und Umfangsbestätigung ansprechen.
+- [ ] Referenzpaket, Projektfrist und Umfangsbestätigung ansprechen. *Stand 14.12.2026:* Referenzpaket geklärt (12.12.2026, siehe oben); Projektfrist und Umfangsbestätigung offen.
 - [ ] Keine Änderungen an der produktiven Anlage vornehmen.
 
 **Ergebnis:** Laborprotokoll mit Prozessskizze, Beispielablauf, bestätigten Regeln, verfügbaren Daten und offenen Fragen. Ein fehlender Materialfall muss nicht künstlich ausgelöst werden; die Anlagenlogik kann fachlich geklärt werden.
@@ -89,7 +89,7 @@ Ziel des ersten Besuchs ist ein fachlich belastbares Prozessbild. Noch nicht bek
 ### 3. Nach dem Besuch: Daten und Modellgrenze festlegen
 
 - [ ] Beobachtungen zeitnah gemeinsam abgleichen und Widersprüche klären.
-- [ ] Referenzpaket prüfen, sobald es vorliegt; Beobachtungen mit den verbindlichen Projektregeln abgleichen.
+- [x] Referenzpaket prüfen, sobald es vorliegt; Beobachtungen mit den verbindlichen Projektregeln abgleichen. *Erledigt 14.12.2026:* Das Referenzpaket sind die MES-Snapshots (Abschnitt „Projektstatus und fachliche Grundlage“). Die Festlegungen A03, A05–A08 und A12 der Modellgrundlage ([`docs/referenzpaket-team-c.md`](docs/referenzpaket-team-c.md)) sind gegen die Snapshot-Auswertungen und die M5-Läufe geprüft: Abweichung bei A07 (Weg RASS2 → RASS3 im Modell 30 s, in den MES-Daten mindestens 39 s), A05/A06 bestätigt mit offener Frage zur Zahl der vollen Boxen je RASS ([`docs/gegenpruefung-m5.md`](docs/gegenpruefung-m5.md), Abschnitte 2 und 4).
 - [x] Datenwörterbuch erstellen: Objekt, Feld, Bedeutung, Einheit, Schlüssel, Zeitbezug und Quelle. *Belegt:* [`docs/datenwoerterbuch.md`](docs/datenwoerterbuch.md).
 - [x] Lieferung → Auftrag → Position → Arbeitsschritt → Materialsatz → Zielstation anhand eines Beispiels verknüpfen. *Belegt:* [`ergebnisse/verknuepfung_lieferungen_2026-11-09.csv`](ergebnisse/verknuepfung_lieferungen_2026-11-09.csv) (Lieferung → Kommissionierauftrag → Produktionsauftrag, Position → Schritte → Boxpositionen → Zielstation); Befundregister, Zeile „tblfinstepparameter / tblboxpos“. Durch einen Box-Snapshot bestätigt ist das Beispiel an RASS2 (Box 18), an RASS1 und RASS3 fehlt die Teilenummer im Schrittparameter.
 - [x] MES-Snapshots sichten und wesentliche Datenlücken erfassen. Dazu gehören fehlende belastbare Fahrzeiten und die fehlende historische Fahrzeugzuordnung.
@@ -108,7 +108,7 @@ Ziel des ersten Besuchs ist ein fachlich belastbares Prozessbild. Noch nicht bek
 - [ ] Gemeinsame Ein- und Ausgaben für Planer, Simulation und unabhängige Prüfung definieren. *Stand 09.12.2026:* Eingaben in [`docs/parameter-und-testdaten.md`](docs/parameter-und-testdaten.md), Ereignisprotokoll in [`docs/pruefprogramm.md`](docs/pruefprogramm.md), „3. Ereignisnamen für Moritz“, Felder für `regel_produktion` in [`docs/produktionsregel-orkun.md`](docs/produktionsregel-orkun.md), „Erwartete Felder in `zustand`“; die Übergabe dieser Felder durch die Simulation ist noch offen (SimPy-Arbeitsplan, M4).
 - [x] Referenz 1 umsetzen: Eingangsreihenfolge mit jeweils kürzester zulässiger Leerfahrtdauer. FIFO ist in `src/planer.py` umgesetzt; Übergabeschnittstelle und R1/R2-Prüffall: `src/fifo_orkun.py`.
 - [x] Referenz 2 umsetzen: gemeinsame Zuordnung mit möglichst geringer gesamter Leerfahrtdauer (`regel_gesamt` in `src/planer.py`).
-- [ ] SimPy-Modell mit mindestens zwei Fahrzeugen und mindestens zwei um Transporte konkurrierenden Stationen aufbauen; konkrete Stationszahl gemäß Referenzpaket. *Stand 09.12.2026:* Konkurrenzfall mit R24/R25 und RASS1/RASS2 läuft (`src/simulation.py`, Szenario `konkurrenz`); die Stationszahl gemäß Referenzpaket ist offen.
+- [ ] SimPy-Modell mit mindestens zwei Fahrzeugen und mindestens zwei um Transporte konkurrierenden Stationen aufbauen; Stationszahl gemäß [`docs/referenzpaket-team-c.md`](docs/referenzpaket-team-c.md), A01 (RASS1–RASS3). *Stand 09.12.2026:* Konkurrenzfall mit R24/R25 und RASS1/RASS2 läuft (`src/simulation.py`, Szenario `konkurrenz`); die Stationszahl gemäß Referenzpaket ist offen. *Stand 14.12.2026:* Festgelegt in A01; die M5-Läufe nutzen R24/R25 und RASS1–RASS3 ([`docs/m5-uebergabe.md`](docs/m5-uebergabe.md)).
 - [ ] Transportkette, Fahrzeugpositionen, Übergabekapazitäten und Ressourcenbindung abbilden. *Stand 09.12.2026:* Fahrzeugbindung (T4) und volle Übergabeplätze mit vorgegebener Freigabe (T5) sind geprüft; die automatische Platzfreigabe ist offen ([`docs/simpy-arbeitsplan.md`](docs/simpy-arbeitsplan.md), „Meilensteine“, M4).
 - [ ] Montagevoraussetzungen, Komponentenverbrauch sowie Weiterfahrt und Wiederkehr abbilden. *Stand 09.12.2026:* In T1, T2 und T6b umgesetzt und ohne Verstöße geprüft; T6a (unvollständiger Materialsatz) ist offen ([`docs/simpy-arbeitsplan.md`](docs/simpy-arbeitsplan.md), „Meilensteine“, M4).
 - [ ] Planung nur zu festgelegten Ereignissen und mit dem dann bekannten Zustand aufrufen. *Stand 09.12.2026:* `src/simulation.py` ruft die Regel bei Lieferbereitschaft, Fahrzeugfreigabe und Rückkehr nach einem Entzug auf. Werkstückankunft und Montageende als Auslöser ([`docs/produktionsregel-orkun.md`](docs/produktionsregel-orkun.md), „Neuplanung / Trigger in SimPy“) fehlen noch.
@@ -189,7 +189,7 @@ Was Arbeitspaket A von Moritz und Orkun noch braucht. Nur, was die Aufgabenstell
 - [x] **Orkun:** Darf eine Regel ein freies Fahrzeug kurz zurückhalten, statt sofort eine Vorratslieferung zu fahren? *Warum:* Davon hängt ab, ob die eigene Regel im Konkurrenzfall besser sein kann, und ob der Dispatcher dafür einen weiteren Auslöser braucht. *Erledigt:* Ja, unter Bedingungen; die nächste Lieferbereitschaft löst die Neuplanung aus ([`docs/produktionsregel-orkun.md`](docs/produktionsregel-orkun.md), „Entscheidung zum Zurückhalten“; Prüffall 2 in `src/produktion_orkun.py`).
 - [x] **Moritz und Orkun:** Trennung bestätigen: Parameterwahl nur im Konkurrenzfall (`PW-…`), abschließende Prüfung mit Basis- und Stressfällen (`AP-…`). *Warum:* Aufgabenstellung S. 7 („Parameterwahl und abschließende Prüfung erfolgen auf getrennten Szenarien“). *Nachlesen:* [`docs/sensitivitaetsszenarien.md`](docs/sensitivitaetsszenarien.md), Abschnitt 4. *Erledigt:* Orkun in [`docs/produktionsregel-orkun.md`](docs/produktionsregel-orkun.md), „Vergleichsläufe und Eingabedateien“, Moritz in [`docs/simpy-arbeitsplan.md`](docs/simpy-arbeitsplan.md), „Versuchsplan und Übergaben“. Die Bezeichnungen `PW-…`/`AP-…` nennen beide nicht ausdrücklich.
 - [x] Moritz erstellt die Eingabedateien für den Basisfall und beide Stressfälle. Mit Viola am 07.12.2026 vereinbart. Der Bearbeitungsstand steht unter M5 im [SimPy-Arbeitsplan](docs/simpy-arbeitsplan.md).
-- [ ] **Labor/Lehrperson:** Referenzpaket mit Weiterfahr- und Wiederkehrregel und Montageprioritäten (Aufgabenstellung S. 4–5) sowie Weg eines Werkstückträgers an Station 10 und Umlaufzeit oder Bandgeschwindigkeit. Außerdem: Wie viele volle Boxen kann eine RASS gleichzeitig aufnehmen? Die Snapshots deuten auf eine (zweiter Platz reserviert, danach mit der leeren Box belegt); das Modell rechnet bis zur Klärung mit 2 Plätzen. Bis dahin gelten die Testannahmen W1–W3 (Umlaufzeit 150–195 s). *Nachlesen:* [`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md), „Offene Punkte“.
+- [ ] **Labor/Lehrperson:** Weg eines Werkstückträgers an Station 10 und Umlaufzeit oder Bandgeschwindigkeit. Außerdem: Wie viele volle Boxen kann eine RASS gleichzeitig aufnehmen? Die Snapshots deuten auf eine (zweiter Platz reserviert, danach mit der leeren Box belegt); das Modell rechnet mit 2 Plätzen ([`docs/referenzpaket-team-c.md`](docs/referenzpaket-team-c.md), A05). *Geklärt am 12.12.2026:* Das Referenzpaket sind die MES-Snapshots (Abschnitt „Projektstatus und fachliche Grundlage“). Weiterfahr- und Wiederkehrregel und Montageprioritäten hat das Team als Modellgrundlage festgelegt (ebd., A08 und A09; Umlaufzeit 150 s, ⚠ ANNAHME W1). Offen bleibt der Weg an Station 10 (150 oder 195 s). *Nachlesen:* [`docs/montage-rass2-boxinhalt-wiederkehr.md`](docs/montage-rass2-boxinhalt-wiederkehr.md), „Offene Punkte“.
 
 *Hinweis zum Prüfen von Modelltests:* T2 aus [`docs/simpy-arbeitsplan.md`](docs/simpy-arbeitsplan.md) entspricht einer Umlaufzeit von 20 s an RASS1 (Ankunft 20 s, Wiederkehr bei 40 s). Prüfaufruf: `python -m src.pruefung --protokoll <T2-Protokoll> --umlaufzeit RASS1=20`.
 
@@ -271,7 +271,7 @@ Für einen kleinen Fall werden alle zulässigen Alternativen vollständig enumer
 
 ## Simulationsanforderungen
 
-Vorgesehen ist eine eigene ereignisdiskrete **SimPy-Simulation** mit mindestens zwei Fahrzeugen und den Montagestationen des vorgegebenen Produktionsabschnitts. Mindestens zwei Stationen konkurrieren um Transportkapazität; die konkrete Stationszahl folgt dem Referenzpaket.
+Vorgesehen ist eine eigene ereignisdiskrete **SimPy-Simulation** mit mindestens zwei Fahrzeugen und den Montagestationen des vorgegebenen Produktionsabschnitts. Mindestens zwei Stationen konkurrieren um Transportkapazität; die Stationszahl (RASS1–RASS3) legt [`docs/referenzpaket-team-c.md`](docs/referenzpaket-team-c.md), A01, fest.
 
 ### Produktions- und Transportablauf
 

@@ -10,7 +10,9 @@ Antwort auf die offenen Punkte aus `README.md` (Abschnitt „Zusammenarbeit und 
 5. Repo `ProfReusch2026PPS/Lehrunterlagen`, Branch `main` (Kapitel 00–14): allgemeine PPS-Lehrunterlagen, **keine Angaben zur IoT Factory** (gesucht nach Referenzpaket, Wiederkehr, Weiterfahrt, RASS, Robotino, Umlauf, Materialmangel, Carrier, Montagepriorität)
 
 Belegstellen aus den Snapshots stehen als Tabellenauszüge A1–A10 am Ende.
-**Nicht vorhanden:** das **Referenzpaket**. Laut Aufgabenstellung legt es genau die Wiederkehrregel fest (siehe Abschnitt 1).
+**Nicht vorhanden (Stand 07.12.2026, überholt, siehe Nachtrag):** das **Referenzpaket**. Laut Aufgabenstellung legt es genau die Wiederkehrregel fest (siehe Abschnitt 1).
+
+> **Nachtrag 14.12.2026:** Das Referenzpaket sind die MES-Datenbank-Snapshots vom 09.11.2026 (Quelle 4 oben); ein weiteres Paket kommt nicht. Die Regeln des Teams sollen zu den Beobachtungen im Labor passen (Aussage von Prof. Reusch vom 12.12.2026, mündlich gegenüber einem Mitstudenten, an das Team weitergegeben). Eine Wiederkehrregel enthalten die Snapshots nicht (Abschnitt 1). Die Testannahmen W1–W3 sind deshalb als Modellgrundlage des Teams festgelegt: [`docs/referenzpaket-team-c.md`](referenzpaket-team-c.md), A08 (W1–W3) und A09 (Montagepriorität). Sie bleiben Annahmen. Offen bleibt der Weg an Station 10 (W2).
 
 **Testfall:** Werkstück P1.1 braucht ab 300 s Material an RASS2, Box L3 kommt bei 378 s an (`data/testdaten/konkurrenz_2rass`).
 
@@ -38,7 +40,7 @@ Ohne Referenzpaket geprüft und nichts gefunden:
 - `Datenbank Inhalte.xlsx`, Blatt „Behälter“: `tblcarrier.LastResource` = „Letzte genutzte Ressource“. Das Feld ist vorgesehen, aber nicht gefüllt (A8).
 - `EN_MES4_Manual.pdf`, Abschnitte Utilities/Carrier und Production Control: keine Regel für Werkstücke ohne Material.
 
-**Regel, nach der sich der Zeitpunkt bestimmen lässt (bis das Referenzpaket vorliegt):** Laut `tbltopology` ist das Band eine geschlossene Schleife (A7). Dass `tbltopology` den Weg des Werkstückträgers beschreibt, bestätigt `EN_MES4_Manual.pdf` S. 52: Über die Topologie wird die Richtung des Carriers in der Ressource und die „following station“ festgelegt. Von RASS2 zurück zu RASS2 sind es 10 oder 13 Abschnitte, je nach Weg an Station 10 (siehe W2). Wiederkehr = Ankunftszeit + Umlaufzeit (Summe der Fahrzeiten dieser Abschnitte).
+**Regel, nach der sich der Zeitpunkt bestimmen lässt (als Modellgrundlage festgelegt, `docs/referenzpaket-team-c.md`, A08):** Laut `tbltopology` ist das Band eine geschlossene Schleife (A7). Dass `tbltopology` den Weg des Werkstückträgers beschreibt, bestätigt `EN_MES4_Manual.pdf` S. 52: Über die Topologie wird die Richtung des Carriers in der Ressource und die „following station“ festgelegt. Von RASS2 zurück zu RASS2 sind es 10 oder 13 Abschnitte, je nach Weg an Station 10 (siehe W2). Wiederkehr = Ankunftszeit + Umlaufzeit (Summe der Fahrzeiten dieser Abschnitte).
 
 ## 2. Boxinhalt und Verbrauch
 
@@ -65,7 +67,7 @@ Ableitung: Die Menge 1 Stück je Boxposition ergibt sich daraus, dass `tblboxpos
 
 ## 3. Testannahmen
 
-Die folgenden Werte stehen nicht in den vorliegenden Unterlagen. Sie sind **Annahmen für Tests**, nicht vom Labor bestätigt, und **Platzhalter bis zum Referenzpaket**: Sobald es vorliegt, gelten seine Regeln.
+Die folgenden Werte stehen nicht in den vorliegenden Unterlagen. Sie sind **Annahmen**, nicht vom Labor bestätigt. Seit 13.12.2026 sind sie als **Modellgrundlage des Teams** festgelegt ([`docs/referenzpaket-team-c.md`](referenzpaket-team-c.md), A08; Nachtrag oben).
 
 > **⚠ ANNAHME W1 · Umlaufzeit = 150 s für RASS1, RASS2 und RASS3, Spanne 150–195 s** (je nach Weg an Station 10, W2)
 > Begründung: 10 Bandabschnitte (W2a) bzw. 13 Bandabschnitte (W2b) laut `tbltopology` (A7) × 15 s. RASS1 (Station 2), RASS2 (4) und RASS3 (6) liegen in beiden Varianten auf derselben geschlossenen Schleife; eine Runde ist deshalb von jeder dieser Stationen aus gleich lang. Parameter: `ergebnisse/parametertabelle.csv`, `umlaufzeit_RASS1_bis_RASS3`. Die 15 s sind der Median der Übergangszeit zwischen benachbarten Stationen aus `tblfinstep` (A10).
@@ -99,15 +101,17 @@ P1.1 verliert damit 450 s bzw. 585 s, obwohl L3 nur 78 s zu spät war. Das Ergeb
 
 ## 5. Offene Punkte
 
-1. **Referenzpaket:** Liegt es vor oder wann kommt es? Laut Aufgabenstellung S. 1, 3, 4 und 5 legt es Produktionsabschnitt, Routen, Weiterfahr- und Wiederkehrregel fest. Wenn nicht verteilt: bei Prof. Reusch oder Herrn Sliwinski anfragen.
-2. **Umlaufzeit** (W1): durch Referenzpaket ersetzen oder im Labor messen.
-3. **Weg an Station 10** (W2a oder W2b): durch Referenzpaket ersetzen oder im Labor bestätigen. Entwurf der Frage:
+1. ~~**Referenzpaket:** Liegt es vor oder wann kommt es?~~ Geklärt 12.12.2026: Das Referenzpaket sind die MES-Snapshots (Nachtrag oben).
+2. **Umlaufzeit** (W1): als Modellgrundlage festgelegt (150 s, A08); im Labor messen, falls möglich.
+3. **Weg an Station 10** (W2a oder W2b): **offen**; im Labor bestätigen. Das Modell nutzt W2a (A08). Entwurf der Frage:
 
    > Wir modellieren in Team C die Weiterfahrt eines Werkstücks, das an RASS2 kein Material vorfindet. Laut `tbltopology` kommt ein Träger von Station 7 (Funktionstest) auf Band 2 von Station 10 an; von dort führen Abgänge nur zu Station 8 und 1, der Abgang zu 11 liegt auf Band 1, das von 9 gespeist wird. Fährt ein Träger, der zurück zu RASS1/RASS2 soll, also über 8 → 9 → 10 → 11 (13 Abschnitte), oder direkt von 10 nach 11 (10 Abschnitte)? Und gibt es eine Umlaufzeit oder Bandgeschwindigkeit, mit der wir rechnen können?
-4. **Vorstau und Reihenfolge an der Station** (W3): Gibt es einen Pufferplatz vor RASS2? Hat ein zurückkehrendes Werkstück Vorrang? Laut Aufgabenstellung vorgegeben, nicht Teamentscheidung. Das Ergebnis in Abschnitt 4 hängt stark davon ab.
+4. **Vorstau und Reihenfolge an der Station** (W3): Gibt es einen Pufferplatz vor RASS2? Hat ein zurückkehrendes Werkstück Vorrang? Laut Aufgabenstellung vorgegeben, nicht Teamentscheidung. Das Ergebnis in Abschnitt 4 hängt stark davon ab. *Stand 14.12.2026:* Die Snapshots enthalten dazu keine Regel; das Team hat kein Vorstau (A08) und den Vorrang nach dem ursprünglichen Bedarfstermin (A09) als Modellgrundlage festgelegt ([`docs/referenzpaket-team-c.md`](referenzpaket-team-c.md), ⚠ ANNAHME). Im Labor bestätigen, falls möglich.
 5. **Feste Zuordnung der Materialsätze zu Werkstücken** im Modell übernehmen: durch MES-Daten, MES-Doku und Aufgabenstellung gestützt (Abschnitt 2).
 
 ## 6. Kurzfassung für die README (Textbaustein)
+
+*Stand 07.12.2026, nicht mehr aktuell:* Die Aussagen zum Referenzpaket sind durch den Nachtrag oben überholt.
 
 ```markdown
 **Montage an RASS2 (Stand 07.12.2026, Details: docs/montage-rass2-boxinhalt-wiederkehr.md)**

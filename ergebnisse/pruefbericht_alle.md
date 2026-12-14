@@ -2,13 +2,13 @@
 
 Erzeugt mit dem unabhängigen Prüfprogramm (`src/pruefung.py`, Regeln P1–P12: `docs/pruefprogramm.md`). Nicht von Hand bearbeiten, sondern neu erzeugen.
 
-- **Datum:** 13.12.2026 12:15:04 Mitteleuropäische Zeit
-- **Commit:** 0837256370b7d21e3f8870580d0b62973e0d2b65
+- **Datum:** 14.12.2026 16:25:54 CET
+- **Commit:** 85958f8188f8beab6db91f92d7cc0f86475b9a76
 - **Aufruf:** `python -m src.pruefung_alle`
 - **Protokolle:** 39 Dateien `ereignisprotokoll_*.csv` in `ergebnisse`
 - **Standard-Umlaufzeit:** RASS1=150 s RASS2=150 s RASS3=150 s (`UMLAUFZEIT` in `src/pruefung.py`, ⚠ ANNAHME W1)
 - **Sonderparameter:** `data/pruefung_sonderparameter.csv` (Einträge: 1)
-- **Python:** 3.14.0
+- **Python:** 3.13.18
 
 | Datei | Regel | Szenario | Ereignisse | Umlaufzeit (s) | P5-Modus | Status | Verstöße | Nicht prüfbar | Offen am Laufende |
 |---|---|---|---:|---|---|---|---:|---|---:|

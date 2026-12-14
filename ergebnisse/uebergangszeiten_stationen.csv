@@ -1,6 +1,10 @@
-﻿abschnitt;von;nach;n_roh;n;ausgeschlossen_ueber_1h;median_s;q1_s;q3_s;verwendbar
-RASS1 -> Messen;2;3;87;87;0;15.0;13.0;15.0;ja
-RASS2 -> Kamera;4;5;87;87;0;15.0;14.0;15.0;ja
-RASS3 -> Funktionstest;6;7;86;85;1;14.0;13.0;15.0;ja
-Messen -> RASS2;3;4;87;85;2;387.0;200.0;1017.0;nein (enthält Wartezeit auf Material)
-Kamera -> RASS3;5;6;86;80;6;210.0;16.75;514.0;nein (enthält Wartezeit auf Material)
+﻿abschnitt;von;nach;n_roh;n;ausgeschlossen_ueber_1h;median_s;q1_s;q3_s;verwendbar;min_s;p05_s;p10_s
+RASS1 -> Messen;2;3;87;87;0;15.0;13.0;15.0;ja;12.0;12.0;13.0
+RASS2 -> Kamera;4;5;87;87;0;15.0;14.0;15.0;ja;12.0;13.0;13.0
+RASS3 -> Funktionstest;6;7;86;85;1;14.0;13.0;15.0;ja;12.0;13.0;13.0
+Messen -> RASS2;3;4;87;85;2;387.0;200.0;1017.0;nein (enthält Wartezeit auf Material);15.0;16.0;16.0
+Kamera -> RASS3;5;6;86;80;6;210.0;16.75;514.0;nein (enthält Wartezeit auf Material);15.0;16.0;16.0
+RASS1 -> RASS2;2;4;87;85;2;428.0;217.0;1032.0;"nein (enthält Wartezeit auf Material); min_s und p05_s als kürzester Weg (A07)";30.0;32.0;33.0
+RASS2 -> RASS3;4;6;86;79;7;391.0;207.0;603.0;"nein (enthält Wartezeit auf Material); min_s und p05_s als kürzester Weg (A07)";39.0;41.0;43.0
+Verweildauer Messen;3;3;87;87;0;2.0;2.0;2.0;ja (Start bis Ende an der Station, A07 blendet sie aus);1.0;1.0;1.0
+Verweildauer Kamera;5;5;87;86;1;12.0;11.0;14.75;ja (Start bis Ende an der Station, A07 blendet sie aus);10.0;10.0;10.0
