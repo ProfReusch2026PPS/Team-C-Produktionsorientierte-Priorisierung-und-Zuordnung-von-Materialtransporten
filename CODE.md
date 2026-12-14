@@ -113,6 +113,8 @@ python -m src.pruefung_alle
 python -m src.gegenpruefung_m5
 ```
 
+Kurze Erklärung von Prüfprogramm, Selbsttest und Gegenprüfung mit möglichen Rückfragen: [`docs/erklaerung-pruefprogramm.md`](docs/erklaerung-pruefprogramm.md).
+
 `python -m src.pruefung_alle` schreibt `ergebnisse/pruefbericht_alle.csv` und `ergebnisse/pruefbericht_alle.md`
 und endet mit Rückgabewert 1, sobald ein Protokoll Verstöße hat oder nicht lesbar ist
 (Erläuterung: `docs/pruefprogramm.md`, Abschnitt „Aufruf“).
