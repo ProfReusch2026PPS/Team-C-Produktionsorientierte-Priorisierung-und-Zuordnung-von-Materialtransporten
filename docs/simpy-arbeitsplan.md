@@ -21,7 +21,7 @@ Die Meilensteine folgen der fachlichen Reihenfolge. Die Checklisten zeigen, welc
   - [x] T7 mit FIFO: Entzug von R24 bei 50 s angefordert. Nach Lieferung von L1 bei 123 s begann die Sperre. Erst nach der Rückkehr bei 183 s wurde L2 zugeordnet. P12 geprüft, 0 Verstöße. [T7-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t7.csv)
   - [x] T6a mit FIFO: Bei 20 s fährt P1.1 weiter. In L1 liegt nur 800, die erforderliche 814 fehlt. Es wird kein Teil verbraucht. [T6a-Protokoll](../ergebnisse/ereignisprotokoll_fifo_t6a.csv)
   - [x] Produktionsregel am 11.12.2026 im Dispatcher geprüft. R24 brachte den vollständigen Satz aus L2 zuerst. W1 begann die Montage bei 20 s, mit FIFO nach einem weiteren Umlauf bei 170 s. Beide Protokolle bestanden die Prüfung. [FIFO](../ergebnisse/ereignisprotokoll_fifo_regelvergleich.csv) · [Produktionsregel](../ergebnisse/ereignisprotokoll_produktion_regelvergleich.csv)
-- [ ] **M5 · Versuchsläufe abschließen und Präsentation vorbereiten.** Die Simulationen und die automatisierte Prüfung sind abgeschlossen. Die fachliche Gegenprüfung, die vergleichende Auswertung und die Präsentationsvorbereitung stehen noch aus.
+- [ ] **M5 · Versuchsläufe abschließen und Präsentation vorbereiten.** Die Simulationen, die automatisierte Prüfung und Violas Gegenprüfung sind abgeschlossen. Das Präsentationsbeispiel ist vorbereitet. Orkuns vergleichende Kennzahlenauswertung steht noch aus.
   - [x] [Finales Referenzpaket von Team C, Version 1.1](referenzpaket-team-c.md) als Modellgrundlage festgelegt.
   - [x] A09 (Montagepriorität), A11 (Neuplanung) und A13 (Laufende) umgesetzt. Alle 16 Modelltests und 26 Selbsttestfälle des Prüfprogramms bestanden.
   - [x] Am 07.12.2026 mit Viola vereinbart. Moritz erstellt die Eingabedateien für den Basisfall und beide Stressfälle.
@@ -33,8 +33,9 @@ Die Meilensteine folgen der fachlichen Reihenfolge. Die Checklisten zeigen, welc
   - [x] 27 Kombinationen aus drei Versuchen, drei Regeln und drei Fahrzeitstufen reproduziert. Jeder Lauf umfasst 18 abgeschlossene Montagen.
   - [x] [Automatisierte Gesamtprüfung](../ergebnisse/pruefbericht_alle.md) mit 39 Protokollen abgeschlossen. Keine Verstöße gemeldet. Die Prüfabdeckung hängt von den Ereignissen im jeweiligen Lauf ab.
   - [x] [Eingaben, Szenarioannahmen und Ergebnisse für Viola und Orkun bereitgestellt](m5-uebergabe.md).
-  - [ ] Unabhängige fachliche Gegenprüfung und vergleichende Auswertung abschließen.
-  - [ ] Einen Ablauf für die Präsentation auswählen und die Wirkung der Zuordnung auf die Montage zeigen.
+  - [x] Viola hat alle 27 M5-Läufe unabhängig auf Vollständigkeit, Mengen und die bisher ausgewiesenen Kennzahlen geprüft. Die Abweichung bei der Übergangszeit A07 bleibt zur Bewertung dokumentiert. [Gegenprüfung vom 14.12.2026](gegenpruefung-m5.md) · [Ergebnisse](../ergebnisse/gegenpruefung_m5.csv)
+  - [ ] Orkun schließt die vergleichende Kennzahlenauswertung der drei Transportregeln ab.
+  - [x] Präsentationsbeispiel ausgewählt und vorbereitet (Folie 13 im Entwurf vom 14.12.2026). In Stressfall 1 bei Basisfahrzeiten übernimmt bei 180 s mit FIFO R25 die Lieferung L2, bei den anderen Regeln R24. P1.1 startet an RASS2 bei 366 s bzw. 516 s. Der Unterschied von 150 s bleibt bis zum letzten Montageende bestehen. [Ablauf und Begründung](gegenpruefung-m5.md) · [Zeitvergleich](../ergebnisse/fahrzeitvergleich.csv)
 - [ ] **M6 · Abschlusspräsentation am 16.12.2026.** Das Team stellt das Simulationsmodell, die Vergleichsergebnisse und die daraus abgeleitete Empfehlung vor.
 - [ ] **M7 · Abgabe fertigstellen.** Ein Teammitglied kann die dokumentierten Versuchsläufe aus einem frischen Stand des Repos reproduzieren. Abhängigkeiten, Beispielaufrufe, Eingabedaten, Parameter und erwartete Ausgaben sind nachvollziehbar dokumentiert.
 
