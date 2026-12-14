@@ -296,22 +296,44 @@ def proxy(con):
 
 
 # ---------- Übergangszeiten (A10) ----------
+def _kennzahlen(x):
+    return {"median_s": x.median(), "q1_s": x.quantile(.25), "q3_s": x.quantile(.75),
+            "min_s": x.min(), "p05_s": x.quantile(.05), "p10_s": x.quantile(.10)}
+
+
 def uebergaenge(con):
+    """Übergangszeiten Ende Station a -> Start Station b je Auftragsposition (A10).
+
+    Ergänzung 14.12.2026 für die Gegenprüfung von Referenzpaket A07 (docs/gegenpruefung-m5.md):
+    Wege RASS1 -> RASS2 und RASS2 -> RASS3 über zwei Abschnitte sowie Verweildauer an Messen und
+    Kamera. Die Wege RASS -> RASS enthalten Materialwartezeit; Minimum und 5-%-Quantil zeigen den
+    kürzesten beobachteten Weg."""
     t = mit_zeiten(q(con, f"select ONo, OPos, ResourceID, Start, End from tblfinstep where WPNo={PRODUKT} and ResourceID > 0"))
     g = t.groupby(["ONo", "OPos", "ResourceID"]).agg(s=("s", "min"), e=("e", "max")).reset_index()
     namen = {2: "RASS1", 3: "Messen", 4: "RASS2", 5: "Kamera", 6: "RASS3", 7: "Funktionstest"}
+    wartezeit = "nein (enthält Wartezeit auf Material)"
+    untere_grenze = "nein (enthält Wartezeit auf Material); min_s und p05_s als kürzester Weg (A07)"
     out = []
-    for a, b in [(2, 3), (4, 5), (6, 7), (3, 4), (5, 6)]:
+    for a, b, verwendbar in [(2, 3, "ja"), (4, 5, "ja"), (6, 7, "ja"), (3, 4, wartezeit), (5, 6, wartezeit),
+                             (2, 4, untere_grenze), (4, 6, untere_grenze)]:
         A = g[g.ResourceID == a].set_index(["ONo", "OPos"])
         B = g[g.ResourceID == b].set_index(["ONo", "OPos"])
         x = (B.s - A.e).dropna().dt.total_seconds()
         roh = len(x)
         x = x[(x >= 0) & (x <= MAX_SCHRITT)]
         out.append({"abschnitt": f"{namen[a]} -> {namen[b]}", "von": a, "nach": b, "n_roh": roh, "n": len(x),
-                    "ausgeschlossen_ueber_1h": roh - len(x), "median_s": x.median(), "q1_s": x.quantile(.25),
-                    "q3_s": x.quantile(.75),
-                    "verwendbar": "ja" if (a, b) in [(2, 3), (4, 5), (6, 7)] else "nein (enthält Wartezeit auf Material)"})
-    return pd.DataFrame(out)
+                    "ausgeschlossen_ueber_1h": roh - len(x), **_kennzahlen(x), "verwendbar": verwendbar})
+    for r in (3, 5):
+        x = g[g.ResourceID == r]
+        x = (x.e - x.s).dropna().dt.total_seconds()
+        roh = len(x)
+        x = x[(x >= 0) & (x <= MAX_SCHRITT)]
+        out.append({"abschnitt": f"Verweildauer {namen[r]}", "von": r, "nach": r, "n_roh": roh, "n": len(x),
+                    "ausgeschlossen_ueber_1h": roh - len(x), **_kennzahlen(x),
+                    "verwendbar": "ja (Start bis Ende an der Station, A07 blendet sie aus)"})
+    spalten = ["abschnitt", "von", "nach", "n_roh", "n", "ausgeschlossen_ueber_1h", "median_s", "q1_s", "q3_s",
+               "verwendbar", "min_s", "p05_s", "p10_s"]
+    return pd.DataFrame(out)[spalten]
 
 
 # ---------- K3: Lieferung -> Auftrag -> Position -> Schritt -> Satz -> Station ----------

@@ -50,7 +50,7 @@ Das Register folgt der Aufgabenstellung S. 6: je Prüfregel geprüfte Datensätz
 |---|---|---|
 | Befundregister | `ergebnisse/befundregister_snapshots_2026-11-09.csv` | Hausarbeit, Präsentation |
 | Lieferzeit-Proxy | `ergebnisse/lieferzeit_proxy_kommissionierauftraege.csv` | Parametertabelle (Fahrzeiten) |
-| Übergangszeiten (A10) | `ergebnisse/uebergangszeiten_stationen.csv` | Umlaufzeit-Annahme W1 (PR #5) |
+| Übergangszeiten (A10) | `ergebnisse/uebergangszeiten_stationen.csv` | Umlaufzeit-Annahme W1 (PR #5); Prüfung von Referenzpaket A07 (Weg zur Folgestation, Verweildauer Messen und Kamera, [`docs/gegenpruefung-m5.md`](gegenpruefung-m5.md), Abschnitt 2) |
 | Verknüpfung | `ergebnisse/verknuepfung_lieferungen_2026-11-09.csv` | Spalte `saetze` in den Testdaten |
 | Parametertabelle | `ergebnisse/parametertabelle.csv` | Testdatensätze, Sensitivitätsszenarien, Simulation |
 
