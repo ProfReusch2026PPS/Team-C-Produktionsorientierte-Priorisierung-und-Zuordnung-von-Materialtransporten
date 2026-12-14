@@ -2,8 +2,8 @@
 
 Erzeugt mit dem unabhängigen Prüfprogramm (`src/pruefung.py`, Regeln P1–P12: `docs/pruefprogramm.md`). Nicht von Hand bearbeiten, sondern neu erzeugen.
 
-- **Datum:** 14.12.2026 15:55:09 CET
-- **Commit:** ddbb68c20d2e2bee461a0c524ca2bf79d0f4802a
+- **Datum:** 14.12.2026 16:25:54 CET
+- **Commit:** 85958f8188f8beab6db91f92d7cc0f86475b9a76
 - **Aufruf:** `python -m src.pruefung_alle`
 - **Protokolle:** 39 Dateien `ereignisprotokoll_*.csv` in `ergebnisse`
 - **Standard-Umlaufzeit:** RASS1=150 s RASS2=150 s RASS3=150 s (`UMLAUFZEIT` in `src/pruefung.py`, ⚠ ANNAHME W1)
