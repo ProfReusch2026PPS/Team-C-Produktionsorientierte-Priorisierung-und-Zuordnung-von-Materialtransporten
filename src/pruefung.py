@@ -8,12 +8,15 @@ Prüfregeln (Fundstellen und Erläuterung: docs/pruefprogramm.md):
   P5   Übergabeplätze: höchstens KAPAZITAET Boxen gleichzeitig an einer Station. Ein Platz wird frei
        bei box_entnommen; fehlt dieses Ereignis, sobald alle Sätze der Box verbraucht sind (ANNAHME).
        Ohne box_entnommen und ohne Satzangabe für alle Boxen nur „bedingt prüfbar“.
+       box_entnommen nicht, solange eine Montage aus dieser Box läuft (Referenzpaket A06, Variante B).
   P6   Satzvorhandensein und Boxbelegung: Montage nur, wenn eine Box mit einem Satz für das
        Werkstück an der Station steht und der Satz noch nicht verbraucht ist; Box passt zur Station
-       und hat genug Plätze (Anzahl). Teilenummern prüft P7.
+       und hat genug Plätze (Anzahl). Ein unvollständiger Satz (inhalt.<Werkstück> in lieferbereit)
+       gilt als nicht vorhanden. Teilenummern prüft P7.
   P7   Mengenbilanz: je Montage genau der Bedarf (Teilenummer und Anzahl), nur aus der Montagebox,
        nur während der eigenen Montage; je Box Verbrauch höchstens Zugang (Rest = offen).
-  P8   Vorgängerfolge: RASS1 -> RASS2 -> RASS3, Montageende nur nach Montagestart.
+  P8   Vorgängerfolge: RASS1 -> RASS2 -> RASS3, Montageende nur nach Montagestart; keine Ankunft
+       an einer anderen Station, solange die Montage des Werkstücks läuft.
   P9   Stationsbelegung: höchstens eine Montage gleichzeitig je Station.
   P10  Weiterfahrt und Wiederkehr: Montage nur bei Ankunft (kein wartendes Werkstück); verpasste
        Bearbeitung nur bei Ankunft und mit zutreffendem Grund (material, station_belegt, vorgaenger);
@@ -179,6 +182,10 @@ def pruefe_bericht(log, umlaufzeit=None, kapazitaet=KAPAZITAET, bedarf=BEDARF):
             st = z.get("station") or box_station.get(i)
             if i not in boxen.get(st, set()):
                 fehler.append(f"P5: t={t:g} {i} an {st} entnommen, stand dort aber nicht")
+            # Referenzpaket A06 (Variante B): Platz erst nach dem letzten montage_ende aus der Box frei
+            w = laufend.get(st)
+            if w is not None and montage.get((w, st), {}).get("box") == i:
+                fehler.append(f"P5: t={t:g} {i} an {st} entnommen, während die Montage von {w} aus dieser Box läuft")
             boxen[st].discard(i)
 
         elif ev == FAHRZEUG_FREI:
@@ -411,6 +418,12 @@ def selbsttest():
              _e(20, WERKSTUECK_ANKUNFT, "W1", "RASS1"),
              _e(20, BEARBEITUNG_VERPASST, "W1", "RASS1", "grund=vorgaenger"),
              _e(20, WEITERFAHRT, "W1", "RASS1")], set()),
+        "korrekt (verpasst wegen unvollständigem Satz)": (
+            [_e(0, LIEFERBEREIT, "L1", zustand="ziel=RASS1 saetze=W1 inhalt.W1=800"), _e(0, ZUORDNUNG, "L1", "R1"),
+             _e(15, MATERIAL_AN_STATION, "L1", "R1", "station=RASS1"), _e(15, FAHRZEUG_FREI, "R1", "R1"),
+             _e(20, WERKSTUECK_ANKUNFT, "W1", "RASS1"),
+             _e(20, BEARBEITUNG_VERPASST, "W1", "RASS1", "grund=material"),
+             _e(20, WEITERFAHRT, "W1", "RASS1")], set()),
         # je ein Verstoß
         "Mehrfachzuordnung": (ok[:2] + [_e(1, ZUORDNUNG, "L1", "R2")] + [dict(ok[2], ressource="R2")], {"P1"}),
         "Doppelbindung": (ok[:2] + [{"zeit": 1, "ereignis": "lieferbereit", "id": "L2", "ressource": ""},
@@ -421,13 +434,20 @@ def selbsttest():
                                         {"zeit": 5, "ereignis": "lieferbereit", "id": "L1", "ressource": ""}], {"P4"}),
         "Übergabeplatz überfüllt": (drei + [_e(60, BOX_ENTNOMMEN, "L1", zustand="station=RASS1")], {"P5"}),
         "Übergabeplatz überfüllt (ohne box_entnommen)": (platz(bis_ende=False), {"P5"}),
+        "Box entnommen vor Montageende": (_ersetze(k, i[(BOX_ENTNOMMEN, "L1", 196)], zeit=150), {"P5"}),
         "Box zu voll": ([_e(0, LIEFERBEREIT, "L1", zustand="ziel=RASS2 saetze=A,B,C,D,E")], {"P6"}),
         "Montage ohne eigenen Satz": (_ersetze(k, 0, zustand="ziel=RASS1 saetze=W9"), {"P6"}),
+        # bis zum Montagestart: danach folgt P7 (Verbrauch über Zugang oder Bedarf nicht erfüllt) zwangsläufig
+        "Montage mit unvollständigem Satz": (_ersetze(k[:i[(MONTAGE_START, "W1", 60)] + 1], 0,
+                                                      zustand="ziel=RASS1 saetze=W1 inhalt.W1=800"), {"P6"}),
         "Falsches Teil verbraucht": (_ersetze(k, i[(KOMPONENTE_VERBRAUCHT, "W1", 420)], zustand="box=L2 pno=800"), {"P7"}),
         "Teil fehlt bei Montageende": ([e for n, e in enumerate(k) if n != i[(KOMPONENTE_VERBRAUCHT, "W1", 450)]], {"P7"}),
         "Box-Mengenbilanz überschritten": (einf(k, nach(KOMPONENTE_VERBRAUCHT, "W1", 450),
                                                 _e(460, KOMPONENTE_VERBRAUCHT, "W1", "RASS2", "box=L2 pno=813")), {"P7"}),
-        "Vorgänger nicht abgeschlossen": (_ersetze(k, i[(MONTAGE_ENDE, "W1", 196)], zeit=420), {"P8"}),
+        # P5 zusätzlich: box_entnommen L1 bleibt bei 196 s, die Montage aus L1 läuft jetzt bis 420 s (A06)
+        "Vorgänger nicht abgeschlossen": (_ersetze(k, i[(MONTAGE_ENDE, "W1", 196)], zeit=420), {"P8", "P5"}),
+        "Ankunft an anderer Station während Montage": (einf(k, nach(KOMPONENTE_VERBRAUCHT, "W1", 80),
+                                                            _e(90, WERKSTUECK_ANKUNFT, "W1", "RASS2")), {"P8"}),
         "Station doppelt belegt": (_ersetze(k[:i[(MONTAGE_START, "W1", 60)] + 1], 0, zustand="ziel=RASS1 saetze=W1,W2")
                                    + [_e(60, WERKSTUECK_ANKUNFT, "W2", "RASS1"),
                                       _e(60, MONTAGE_START, "W2", "RASS1", "box=L1")], {"P9"}),
