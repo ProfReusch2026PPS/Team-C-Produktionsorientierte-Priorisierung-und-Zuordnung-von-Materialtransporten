@@ -26,7 +26,7 @@ Die drei Transportregeln sind für Basisfall, Stressfall 1 und Stressfall 2 anha
 
 ### Arbeitspaket C – Stand 14.12.2026
 
-Moritz hat FIFO, Gesamtregel und Produktionsregel in SimPy integriert. R24 und R25 versorgen RASS1 bis RASS3. Im Basisfall und in beiden Stressfällen schlossen alle 27 Läufe mit jeweils 18 Montagen ab. Die [Sammelprüfung](ergebnisse/pruefbericht_alle.md) meldete bei 39 Protokollen keine Verstöße. Viola bestätigte die Mengen und die ausgewiesenen Kennzahlen in ihrer [Gegenprüfung](docs/gegenpruefung-m5.md). Orkuns vergleichende Kennzahlenauswertung steht noch aus.
+Moritz hat FIFO, Gesamtregel und Produktionsregel in SimPy integriert. R24 und R25 versorgen RASS1 bis RASS3. Im Basisfall und in beiden Stressfällen schlossen alle 27 Läufe mit jeweils 18 Montagen ab. Die [Sammelprüfung](ergebnisse/pruefbericht_alle.md) meldete bei 39 Protokollen keine Verstöße. Viola bestätigte die Mengen und die ausgewiesenen Kennzahlen in ihrer [Gegenprüfung](docs/gegenpruefung-m5.md). Orkuns [Auswertung der neun Hauptläufe](docs/m5-auswertung-orkun.md) empfiehlt FIFO für die untersuchten Szenarien bei Basisfahrzeiten.
 
 Die [M5-Anleitung](docs/m5-uebergabe.md) beschreibt die Versuchsläufe. Der kleinere Konkurrenzfall lässt sich vom Repository-Stamm aus so wiederholen.
 
